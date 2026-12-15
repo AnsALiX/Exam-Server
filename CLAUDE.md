@@ -44,6 +44,20 @@ Owners must be able to defend their code in a viva.
 Attack tooling (SYN flood, slowloris) may only target containers on the isolated
 lab network. Never a real host or IP.
 
+## Commit rule
+
+Never run `git add`, `git commit`, `git push`, `git reset`, `git stash` or any
+other git command that changes the index, history or remote. Read-only git
+commands (`status`, `diff`, `log`) are allowed.
+
+At the end of every task, list in the report:
+
+- (a) every file created or modified, each labeled Member A, B or C per
+  `OWNERSHIP.md`;
+- (b) the output of `git status --short`.
+
+The user commits manually.
+
 ## Engineering rules
 
 - Inspect existing code before editing.
