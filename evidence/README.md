@@ -6,6 +6,8 @@ deliverable D3 (raw logs, counters, pcaps). The processing scripts are in
 
 - `raw/`: unmodified output (logs, CSV files, `ss` and `nstat` captures, pcaps).
   Never edit it.
+- `micro/`: quick checks made during development. Indicative only, never experiment
+  results.
 
 For each run, record the date, commit hash, exact command, machine, random seed,
 and the member who ran it.

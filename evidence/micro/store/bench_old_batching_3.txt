@@ -1,0 +1,9 @@
+run started 2026-12-15T08:35:56Z
+INDICATIVE ONLY, not experiment E3
+policy        callers   saves/s    p50 ms    p99 ms  saves/commit
+per_save            1       150       5.0      11.6           1.0
+per_save           50       172     239.0     497.5           1.0
+per_save          500       214    2295.9    2373.6           1.0
+group_commit        1        63      16.2      18.7           1.0
+group_commit       50      2372      19.2      37.6          25.0
+group_commit      500      3559     138.0     189.2          63.7

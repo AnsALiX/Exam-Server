@@ -5,8 +5,8 @@ acknowledged answer. It is built in three concurrency models (asyncio,
 thread-per-connection, thread pool), then load tested and hardened in an
 isolated Docker lab.
 
-**Status: in progress.** `protocol.py` is implemented and tested. The other modules
-are documented stubs, and no server runs yet.
+**Status: in progress.** `protocol.py` and `store.py` are implemented and
+tested. The other modules are documented stubs, and no server runs yet.
 
 ## Setup
 

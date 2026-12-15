@@ -1,7 +1,8 @@
 # Exam Server Application Protocol
 
 Status: **design decided (section 16).** The message format (sections 2 to 5) is
-implemented in `protocol.py`; the rest is not, and nothing is measured yet. Every
+implemented in `protocol.py`, and durable storage (section 8) in `store.py`. The rest
+is not implemented, and no experiment has been run yet. Every
 number is a default based on the brief's targets and simple calculations. The
 experiments may change them.
 
