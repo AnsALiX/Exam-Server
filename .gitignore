@@ -5,16 +5,10 @@ __pycache__/
 .venv/
 venv/
 
-# Packet captures
-*.pcap
-*.pcapng
-
 # Databases, including SQLite side files
 *.db
 *.db-*
 
-# Evidence stays local, apart from its README. evidence/* already covers raw/;
-# it is listed so it stays ignored if the broader rule is ever relaxed.
-evidence/*
-!evidence/README.md
-evidence/raw/
+# Evidence is committed (deliverable D3), except full-payload captures.
+evidence/**/full_*.pcap
+evidence/**/full_*.pcapng

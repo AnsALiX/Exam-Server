@@ -9,7 +9,7 @@ isolated Docker lab.
 
 ## Setup
 
-Requires Python 3.10+. Docker will be needed for the lab.
+Requires Python 3.10+, and Docker for the Linux tests and the lab.
 
 ```bash
 python -m venv .venv
@@ -17,6 +17,27 @@ source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps
 pip install -r requirements.txt
 pytest
 ```
+
+## Running the tests on Linux (Docker)
+
+The target system is Linux, so run the tests in the container before relying on
+a result. On Windows:
+
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/),
+   start it, and keep it on Linux containers (the default).
+2. From the repo folder, in PowerShell:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\test.ps1
+   ```
+
+On Linux, macOS or Git Bash, use `bash scripts/test.sh`.
+
+Both scripts build the image and run pytest with the repo mounted at `/app`. The
+first build needs internet access and takes longest. Extra arguments go to
+pytest, for example `bash scripts/test.sh -k protocol`.
+
+## Running everything
 
 `./run_all.sh` will run the tests, experiments and analysis. For now it runs the
 tests and then exits with an error, because the rest is not implemented.
@@ -31,6 +52,7 @@ tests and then exits with an error, because the rest is not implemented.
 | `limits.py`, `metrics.py` | Connection limits, measurements | B |
 | `loadgen/`, `labnet/` | Simulated students, Docker lab | C |
 | `experiments/`, `analysis/` | Experiment runners, tables and figures | C |
+| `Dockerfile`, `scripts/` | Linux test environment | Shared |
 | `tests/`, `docs/`, `evidence/`, `report/` | Tests, design notes, run output, report | Shared |
 
 ## Project documents
