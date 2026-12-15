@@ -1,8 +1,9 @@
 # Exam Server Application Protocol
 
 Status: **design decided (section 16).** The message format (sections 2 to 5) is
-implemented in `protocol.py`, and durable storage (section 8) in `store.py`. The rest
-is not implemented, and no experiment has been run yet. Every
+implemented in `protocol.py`, durable storage (section 8) in `store.py`, and the
+exam rules (sections 5 to 7, 9 and 10) in `session.py`. No server exists and no
+experiment has been run yet. Every
 number is a default based on the brief's targets and simple calculations. The
 experiments may change them.
 
@@ -95,7 +96,8 @@ acceptable:
 - a string contains a lone surrogate, such as `"\ud800"`. JSON allows this half of
   a character, but it cannot be stored or sent back as UTF-8;
 - `question_id` is not in the paper;
-- a `seq` is reused with different content (section 7).
+- a `seq` is reused with different content (section 7);
+- LOGIN or RESUME is sent on a connection that already has a session (section 3).
 
 The connection stays open, because the server still knows where the next frame
 starts. One bad answer should not disconnect the student.
@@ -133,6 +135,10 @@ Downloads the exam paper.
 ```json
 {"type": "GET_PAPER", "token": "9f2c4e6a8b0d1f3e5a7c9b2d4f6e8a0c"}
 ```
+
+Only one copy of the paper may be on its way on each connection. A second GET_PAPER
+before the first reply is completely sent gets `RATE_LIMITED`. Each copy can take
+2.5 MiB of server memory until the client has read it.
 
 ### SAVE
 
@@ -174,7 +180,9 @@ Continues a session on a new connection.
 request and every earlier one. It is 0 if there is none.
 
 LOGIN or RESUME **must** be the first request on a connection. After that, the
-connection belongs to that session, and other requests must carry its token.
+connection belongs to that session, and other requests must carry its token. A
+second LOGIN or RESUME on the same connection gets `BAD_REQUEST`, and the existing
+session continues. To change session, the client opens a new connection.
 
 ## 4. Replies
 
@@ -244,7 +252,7 @@ connection is about to be closed. Some codes add further fields (section 5).
 | `BAD_REQUEST` | The frame is readable but a field or value is not acceptable (section 2). `message` names the problem. | | Stays open |
 | `AUTH_FAILED` | LOGIN has a wrong student ID or credential. The message does not say which, so valid IDs cannot be discovered. | | Stays open; closes on the 3rd failure |
 | `INVALID_TOKEN` | The token is unknown, expired, replaced by a newer LOGIN, or not the one this connection belongs to | | Stays open so the client can LOGIN; counts as a failure towards the same limit of 3. Exception: a connection replaced by a newer LOGIN is closed. |
-| `RATE_LIMITED` | This IP address (before login) or token (after login) exceeded its limit (section 14) | `retry_after_ms` | Before login: closes. After login: stays open. |
+| `RATE_LIMITED` | This IP address (before login) or token (after login) exceeded its limit (section 14), or a second GET_PAPER arrived while the paper is still being sent (section 3) | `retry_after_ms` | Before login: closes. After login: stays open. |
 | `OVERLOADED` | The server as a whole is full | `retry_after_ms` | Connection limit reached: closes. Too many requests in progress: stays open, because a reconnect would cost the server more than a retry. |
 | `EXAM_CLOSED` | The exam is not accepting this request | `reason`: `NOT_STARTED` (with `retry_after_ms`), `ENDED` or `SUBMITTED` | Stays open; the client closes it |
 | `DUPLICATE_OK` | A SAVE or SUBMIT was already stored. **This is a success**, sent in an `ACK`, not an `ERROR`. | | Stays open |
@@ -390,6 +398,27 @@ arrival time, for the exam cell to review.
 When the grace window ends, the answers the server holds become the student's
 final submission **automatically**. A student whose connection fails at the end
 therefore still hands in everything that was acknowledged.
+
+The server **must** finish the requests that arrived in time before it does this:
+
+1. A SAVE or SUBMIT that arrives after the grace window gets `EXAM_CLOSED` (`ENDED`),
+   unless it is a duplicate (section 7).
+2. The server waits until every request that arrived in time is finished, including
+   its write to disk. It waits at most 30 s and logs a critical error if that is not
+   enough.
+3. It then marks the students who have answers but sent no SUBMIT.
+
+A request that arrived in time **must never** get `EXAM_CLOSED` because the server was
+slow. If one is processed only after step 3, it is still stored and acknowledged, and
+step 3 is repeated.
+
+### Limitation: changes to the server's clock
+
+The exam times are compared with the server's wall clock. If somebody sets that clock
+forward or back during the exam, the deadline moves by the same amount. The clock must
+therefore be correct before the exam and must not be set by hand during it. Normal NTP
+slewing is fine: it corrects small errors by running the clock slightly faster or
+slower, without a jump.
 
 ### Limitation: server downtime
 

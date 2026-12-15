@@ -157,13 +157,48 @@ def _default_max_body(direction: Direction) -> int:
     return MAX_SERVER_BODY
 
 
+def to_json(value: Any) -> bytes:
+    """Return value as it appears inside a frame: compact JSON in UTF-8."""
+    try:
+        # ensure_ascii=False: \uXXXX escapes would triple the size of Urdu text,
+        # and a 10,000-character answer of emoji would no longer fit.
+        # allow_nan=False: NaN and Infinity are not valid JSON.
+        return json.dumps(
+            value, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+        ).encode("utf-8")
+    except ValueError as exc:
+        raise EncodeError(f"message cannot be encoded: {exc}") from exc
+
+
 def encode(message: Message, max_body: int | None = None) -> bytes:
     """Return the complete frame for one message, ready to send.
 
     The direction, and so the default size limit, follows from the message
     type. Raises EncodeError if the message cannot be sent.
     """
-    message_type = message.get("type")
+    return _frame(to_json(message), message.get("type"), max_body)
+
+
+def encode_with_json_field(
+    message: Message, name: str, value_json: bytes, max_body: int | None = None
+) -> bytes:
+    """Like encode({**message, name: value}), with value already as JSON.
+
+    The exam paper is the same for everyone and can be 512 KB. Encoding it once
+    and inserting the bytes saves that work for every student. value_json must
+    come from to_json(); it is not checked here. The frame is byte for byte the
+    same as that of encode().
+    """
+    if name in message:
+        raise EncodeError(f"field {name!r} would appear twice")
+    body = to_json(message)
+    # Open the object again before its closing brace. message always has a type,
+    # so a comma is always right.
+    body = b"".join((body[:-1], b",", to_json(name), b":", value_json, b"}"))
+    return _frame(body, message.get("type"), max_body)
+
+
+def _frame(body: bytes, message_type: Any, max_body: int | None) -> bytes:
     if message_type in REQUEST_TYPES:
         direction = Direction.CLIENT_TO_SERVER
     elif message_type in REPLY_TYPES:
@@ -172,17 +207,6 @@ def encode(message: Message, max_body: int | None = None) -> bytes:
         raise EncodeError(f"unknown message type: {message_type!r}")
     if max_body is None:
         max_body = _default_max_body(direction)
-
-    try:
-        # ensure_ascii=False: \uXXXX escapes would triple the size of Urdu text,
-        # and a 10,000-character answer of emoji would no longer fit.
-        # allow_nan=False: NaN and Infinity are not valid JSON.
-        body = json.dumps(
-            message, ensure_ascii=False, allow_nan=False, separators=(",", ":")
-        ).encode("utf-8")
-    except ValueError as exc:
-        raise EncodeError(f"message cannot be encoded: {exc}") from exc
-
     if len(body) > max_body:
         raise EncodeError(f"body is {len(body)} bytes, the limit is {max_body}")
     return len(body).to_bytes(HEADER_BYTES, "big") + body

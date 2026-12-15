@@ -9,6 +9,10 @@ venv/
 *.db
 *.db-*
 
+# Test credentials, see scripts/gen_credentials.py
+data/credentials.csv
+data/credentials.db.json
+
 # Evidence is committed (deliverable D3), except full-payload captures.
 evidence/**/full_*.pcap
 evidence/**/full_*.pcapng

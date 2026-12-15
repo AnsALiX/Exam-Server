@@ -249,6 +249,17 @@ def test_encode_refuses_messages_that_cannot_be_sent(message):
         p.encode(message)
 
 
+def test_encode_with_json_field():
+    paper = {"title": URDU, "n": [1, None]}
+    ack = p.make_ack("GET_PAPER", None, 1, 2, saved_answers={"Q1": URDU})
+    frame_bytes = p.encode_with_json_field(ack, "paper", p.to_json(paper))
+    assert frame_bytes == p.encode({**ack, "paper": paper})
+    with pytest.raises(EncodeError):
+        p.encode_with_json_field(ack, "saved_answers", b"{}")
+    with pytest.raises(EncodeError):  # the limit includes the inserted bytes
+        p.encode_with_json_field(ack, "paper", b"1" * p.MAX_SERVER_BODY)
+
+
 # --- validate_request() -------------------------------------------------------
 
 

@@ -567,6 +567,31 @@ class AnswerStore:
             ).fetchall()
         return [seq for (seq,) in rows]
 
+    def find_duplicate(
+        self,
+        token: str,
+        seq: int,
+        kind: str,
+        question_id: str | None = None,
+        answer: str | None = None,
+    ) -> Result | None:
+        """Look up a SAVE or SUBMIT without storing it; None if it is new.
+
+        For the time when the exam is closed: nothing new may be stored, but a
+        retry of a stored request must still get DUPLICATE_OK. While the exam is
+        open, save() and submit() find duplicates themselves.
+        """
+        with self._reader() as conn:
+            row = conn.execute(
+                "SELECT content_hash FROM requests WHERE token = ? AND seq = ?",
+                (token, seq),
+            ).fetchone()
+        if row is None:
+            return None
+        if row[0] == _content_hash(kind, question_id, answer):
+            return Result.DUPLICATE_OK
+        return Result.CONFLICT
+
     def saved_answers(self, student_id: str) -> dict[str, str]:
         """Return the student's current answers as {question_id: answer}."""
         with self._reader() as conn:

@@ -45,6 +45,11 @@ Turns a dict into JSON, then UTF-8 bytes, then adds the length.
 - **`EncodeError` is separate from `FrameError`,** because it means our own message
   is wrong, not the peer's.
 
+### `to_json(value)` and `encode_with_json_field(message, name, value_json)`
+
+`to_json()` is the JSON step of `encode()`. `encode_with_json_field()` inserts a value that is
+already JSON. The exam paper uses it, so that it is encoded once and not for every student.
+
 ### `FrameDecoder.feed(data)`
 
 Alternates between reading a header (4 bytes) and reading a body (N bytes).

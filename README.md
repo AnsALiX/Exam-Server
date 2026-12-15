@@ -5,8 +5,8 @@ acknowledged answer. It is built in three concurrency models (asyncio,
 thread-per-connection, thread pool), then load tested and hardened in an
 isolated Docker lab.
 
-**Status: in progress.** `protocol.py` and `store.py` are implemented and
-tested. The other modules are documented stubs, and no server runs yet.
+**Status: in progress.** `protocol.py`, `store.py` and `session.py` are
+implemented and tested. The other modules are documented stubs, and no server runs yet.
 
 ## Setup
 
@@ -37,6 +37,17 @@ On Linux, macOS or Git Bash, use `bash scripts/test.sh`.
 Both scripts build the image and run pytest with the repo mounted at `/app`. The
 first build needs internet access and takes longest. Extra arguments go to
 pytest, for example `bash scripts/test.sh -k protocol`.
+
+## Test data
+
+The server needs test credentials and a paper. Generate them once:
+
+```bash
+python scripts/gen_credentials.py 2000   # data/credentials.csv and credentials.db.json
+python scripts/gen_paper.py              # data/paper_small.json and paper_large.json
+```
+
+The credentials are random, made for invented students, and ignored by git.
 
 ## Running everything
 
