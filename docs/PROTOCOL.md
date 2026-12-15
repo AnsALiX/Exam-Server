@@ -1,6 +1,7 @@
 # Exam Server Application Protocol
 
-Status: **design decided (section 16), not implemented or measured yet.** Every
+Status: **design decided (section 16).** The message format (sections 2 to 5) is
+implemented in `protocol.py`; the rest is not, and nothing is measured yet. Every
 number is a default based on the brief's targets and simple calculations. The
 experiments may change them.
 
@@ -78,6 +79,10 @@ cannot tell where the next frame starts, so continuing would be unsafe. If `N` i
 too large, the server rejects it after reading the 4 length bytes and never
 allocates memory for the body.
 
+Complete messages that arrived before the corrupted frame on the same connection
+are still valid. The server **must** process and answer them first, in order, and
+only then send `BAD_FRAME` and close.
+
 ### Bad requests
 
 `BAD_REQUEST` means that the frame was read correctly but its content is not
@@ -86,6 +91,8 @@ acceptable:
 - a field is missing, has the wrong type or breaks a limit in section 3, such as
   an answer that is too long;
 - an answer contains a forbidden control character;
+- a string contains a lone surrogate, such as `"\ud800"`. JSON allows this half of
+  a character, but it cannot be stored or sent back as UTF-8;
 - `question_id` is not in the paper;
 - a `seq` is reused with different content (section 7).
 
