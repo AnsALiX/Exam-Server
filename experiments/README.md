@@ -21,5 +21,17 @@ V1 is `server_threaded.py`, V2 is `server_pool.py`, V3 is `server_async.py`.
 - Report the mean and a 95% confidence interval.
 - Record kernel parameters, hardware and Python version with each run.
 
+## Paper size
+
+The paper size is a setting (see [PROTOCOL.md](../docs/PROTOCOL.md), section 1).
+Record the value used with each run.
+
+| Experiment | Paper | Why |
+|------------|-------|-----|
+| E2 | Small, about 20 KB (the default) | E2 measures connection setup and the listen backlog. 2,000 downloads in 10 s need about 33 Mbps with this paper, but about 840 Mbps with the 512 KB one. That could fill the link and hide the backlog effects. |
+| E8 | Large, about 512 KB | E8 measures buffer sizes and congestion control. They have little effect on a 20 KB download, because it finishes within a few round trips. |
+
+The other experiments use the default unless their results say otherwise.
+
 Raw output goes to `evidence/raw/`. An experiment that has not been run is
 reported as **NOT VERIFIED**.
