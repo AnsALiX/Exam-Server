@@ -1,0 +1,2 @@
+# Shell scripts fail in Linux containers if Windows checks them out with CRLF.
+*.sh text eol=lf
