@@ -1,163 +1,47 @@
-"""Integration tests: the real server in its own process, with real sockets."""
+"""Integration tests that every server must pass, with real processes and sockets.
+
+They run once for each server. What differs between the servers is only how they wait,
+so a client must not notice which one it talks to.
+"""
 
 import asyncio
 import json
-import os
 import signal
 import socket
 import sqlite3
 import statistics
 import subprocess
 import sys
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
 import pytest
-import yaml
+from server_helpers import (
+    ASYNC,
+    FAST,
+    PASSWORD,
+    REPO,
+    THREADED,
+    SavingClient,
+    assert_closed,
+    check_database,
+    code,
+    slow_reader,
+    time_wait_holders,
+)
 
 import protocol as p
-from scripts.gen_paper import make_paper
-from session import hash_credential
 from store import AnswerStore
 from tools.smoke_client import ExamClient
 
-REPO = Path(__file__).parent.parent
-PASSWORD = "pw"
-
 pytestmark = pytest.mark.skipif(
-    not sys.platform.startswith("linux"), reason="the server runs on Linux"
+    not sys.platform.startswith("linux"), reason="the servers run on Linux"
 )
 
 
-class Server:
-    """Starts and stops `python -m server_async`, and reads its log."""
-
-    def __init__(self, folder, students=20, paper=(10, 20_480), **sections):
-        self.folder = folder
-        self.database = str(folder / "exam.db")
-        self.metrics_path = folder / "metrics.jsonl"
-        salt = b"\xab" * 16
-        records = {
-            f"S{i}": {"salt": salt.hex(), "hash": hash_credential(salt, PASSWORD).hex()}
-            for i in range(students)
-        }
-        (folder / "credentials.json").write_text(json.dumps({"students": records}))
-        (folder / "paper.json").write_text(json.dumps(make_paper(*paper)))
-        now = time.time_ns() // 1_000_000
-        config = {
-            "exam": {
-                "exam_start": now - 60_000,
-                "exam_end": now + 3_600_000,
-                "paper_path": str(folder / "paper.json"),
-                "credentials_path": str(folder / "credentials.json"),
-            },
-            "server": {"host": "127.0.0.1", "port": 0},
-            "store": {"path": self.database},
-            "metrics": {"path": str(self.metrics_path), "interval_s": 0.2},
-        }
-        for name, values in sections.items():
-            config.setdefault(name, {}).update(values)
-        self.config = config
-        self.port = 0
-        self.start()
-
-    def start(self):
-        # After a restart, the same port again, as for a real server.
-        self.config["server"]["port"] = self.port
-        path = self.folder / "server.yaml"
-        path.write_text(yaml.safe_dump(self.config))
-        self.lines = []
-        self.process = subprocess.Popen(
-            [sys.executable, "-m", "server_async", "--config", str(path)],
-            cwd=REPO,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
-        self._reader = threading.Thread(target=self._read_log, daemon=True)
-        self._reader.start()
-        self.wait_for_log("ready")
-        self.port = self.events("listening")[0]["port"]
-
-    def _read_log(self):
-        for line in self.process.stderr:
-            self.lines.append(json.loads(line))  # every line must be valid JSON
-
-    def events(self, name):
-        return [line for line in list(self.lines) if line["event"] == name]
-
-    def wait_for_log(self, name, count=1, timeout=10):
-        deadline = time.monotonic() + timeout
-        while len(found := self.events(name)) < count:
-            assert time.monotonic() < deadline, f"no {name!r} in {self.lines[-5:]}"
-            time.sleep(0.01)
-        return found
-
-    def stop(self, number=signal.SIGTERM):
-        """Returns the exit code."""
-        if self.process.poll() is None:
-            self.process.send_signal(number)
-        code = self.process.wait(30)
-        self._reader.join(10)
-        return code
-
-    def client(self, student=None):
-        client = ExamClient("127.0.0.1", self.port)
-        if student is not None:
-            assert client.login(f"S{student}", PASSWORD)["type"] == "ACK"
-        return client
-
-    def samples(self):
-        return [json.loads(line) for line in self.metrics_path.read_text().splitlines()]
-
-    def problems(self):
-        return [line for line in self.lines if line["level"] in ("ERROR", "CRITICAL")]
-
-
-@pytest.fixture
-def start(tmp_path):
-    """Call it with settings to get a running server."""
-    servers = []
-
-    def run(**options):
-        servers.append(Server(tmp_path, **options))
-        return servers[-1]
-
-    yield run
-    for server in servers:
-        server.stop(signal.SIGKILL)
-
-
-def assert_closed(client, within, reset=False):
-    """The server must close the connection within this time, and not before."""
-    earliest, latest = within
-    started = time.monotonic()
-    client.sock.settimeout(latest + 5)
-    try:
-        data = client.sock.recv(1)
-        was_reset = False
-    except ConnectionResetError:
-        data, was_reset = b"", True
-    took = time.monotonic() - started
-    assert data == b"" and was_reset == reset
-    assert earliest <= took <= latest
-
-
-def code(reply):
-    return reply.get("code", reply["type"])
-
-
-def time_wait_holders(*pair):
-    """Return the local ports in TIME_WAIT for a connection between two ports."""
-    found = []
-    for line in Path("/proc/net/tcp").read_text().splitlines()[1:]:
-        _, local, remote, state = line.split()[:4]
-        ports = int(local.split(":")[1], 16), int(remote.split(":")[1], 16)
-        # Both ports: an earlier test may have left entries with one of them.
-        if set(ports) == set(pair) and state == "06":  # 06 is TIME_WAIT
-            found.append(ports[0])
-    return found
+@pytest.fixture(params=[ASYNC, THREADED])
+def module(request):
+    return request.param
 
 
 # --- Normal use ---------------------------------------------------------------
@@ -435,10 +319,10 @@ def test_backlog_is_not_replaced_by_the_one_of_asyncio(start):
     assert [row[2] for row in rows if row[3].endswith(f":{server.port}")] == ["321"]
 
 
-# --- The event loop -----------------------------------------------------------
+# --- Slow parts must not hold up others -----------------------------------------------------------
 
 
-def test_a_slow_disk_does_not_stop_the_event_loop(start):
+def test_a_slow_disk_does_not_hold_up_other_clients(start):
     server = start()
     saver, other = server.client(1), server.client(2)
     blocker = sqlite3.connect(server.database, isolation_level=None)
@@ -455,6 +339,87 @@ def test_a_slow_disk_does_not_stop_the_event_loop(start):
     blocker.close()
     saver.sock.settimeout(10)
     assert code(saver.receive()) == "ACK"
+
+
+def test_a_stuck_connection_can_be_taken_over_at_once(start):
+    """The old connection is blocked in a write to a client that does not read."""
+    server = start(paper=(40, 524_288), socket={"send_buffer": 16_384})
+    old = slow_reader(server, 1)
+    old.send({"type": "GET_PAPER", "token": old.token})
+    time.sleep(0.3)
+    new = server.client()
+    new.token = old.token
+    assert code(new.resume()) == "ACK"  # on a second connection; the first is closed
+    closed = server.wait_for_log("connection closed", 3, timeout=2)  # the write timeout is 30 s
+    assert "rst_takeover" in [line["reason"] for line in closed]
+
+
+def test_write_timeout_does_not_restart_when_the_client_reads_a_little(start):
+    server = start(
+        paper=(40, 524_288), socket={"send_buffer": 16_384}, timeouts={"write": 1}
+    )
+    client = slow_reader(server, 1)
+    client.send({"type": "GET_PAPER", "token": client.token})
+    started = time.monotonic()
+    with pytest.raises(ConnectionError):
+        while time.monotonic() - started < 4:
+            assert client.sock.recv(4096)
+            time.sleep(0.1)
+    assert 0.9 < time.monotonic() - started < 2.5
+
+
+def test_idle_time_does_not_include_the_time_of_the_server(start):
+    server = start(timeouts={"idle": 1})
+    client = server.client(1)
+    blocker = sqlite3.connect(server.database, isolation_level=None)
+    blocker.execute("BEGIN IMMEDIATE")
+    client.send(client.numbered("SAVE", question_id="Q1", answer="slow"))
+    time.sleep(1.5)
+    blocker.execute("ROLLBACK")
+    blocker.close()
+    assert code(client.receive()) == "ACK"
+    time.sleep(0.5)
+    assert code(client.heartbeat()) == "ACK"
+
+
+def test_clients_beyond_the_close_wait_limit_are_reset(start):
+    server = start(limits={"max_close_wait": 1})
+    clients = [server.client(i) for i in range(2)]
+    for client in clients:
+        client.sock.sendall(b"\xff" * 4)
+        assert client.receive()["code"] == "BAD_FRAME"
+    assert_closed(clients[1], within=(0, 0.5), reset=True)
+    assert_closed(clients[0], within=(0.3, 1.5))
+
+
+def test_requests_in_time_are_not_refused_because_the_server_is_slow(start):
+    """All SAVEs arrive in time, but the disk is blocked until the exam is over."""
+    end = time.time_ns() // 1_000_000 + 2500
+    server = start(
+        exam={"exam_end": end, "grace_ms": 500},
+        # By default the server's kernel takes only 64 KB while the server does not read.
+        # The rest would still be at the client, and so really be too late.
+        socket={"receive_buffer": 212_992},
+    )
+    client = server.client(1)
+    blocker = sqlite3.connect(server.database, isolation_level=None)
+    time.sleep(max(0, end / 1000 - time.time()))
+    blocker.execute("BEGIN IMMEDIATE")
+    client.send(client.numbered("SAVE", question_id="Q1", answer="first"))
+    time.sleep(0.2)
+    # The server is busy with the first one when this arrives.
+    # Together they are larger than one read of 64 KiB.
+    large = [
+        client.numbered("SAVE", question_id=f"Q{i}", answer="é" * 10_000)
+        for i in range(2, 9)
+    ]
+    client.send(*large)
+    time.sleep(1.5)
+    assert time.time() * 1000 > end + 500
+    blocker.execute("ROLLBACK")
+    blocker.close()
+    assert [code(client.receive()) for _ in range(8)] == ["ACK"] * 8
+    assert client.save("Q9", "really too late")["reason"] == "ENDED"
 
 
 # --- End of the exam ----------------------------------------------------------
@@ -485,36 +450,6 @@ def test_server_closes_if_the_client_does_not_after_submit(start):
 
 
 # --- Shutdown and crash -------------------------------------------------------
-
-
-class SavingClient(threading.Thread):
-    """Saves without a pause until the connection breaks."""
-
-    def __init__(self, server, number):
-        super().__init__(daemon=True)
-        self.client = server.client(number)
-        self.start()
-
-    def run(self):
-        try:
-            while True:
-                n = self.client.seq + 1
-                reply = self.client.save(f"Q{n % 10 + 1}", f"answer {n}")
-                assert code(reply) == "ACK", reply
-        except OSError:
-            return
-
-
-FAST = {"token_requests_per_second": 1e6, "token_burst": 1_000_000}
-
-
-def check_database(server, clients):
-    """Every acknowledged answer must be in the database."""
-    store = AnswerStore(server.database)
-    for client in clients:
-        assert store.verify_no_loss(client.token, client.last_seen_seq()) == []
-        assert client.acked <= set(store.held_seqs(client.token))
-    store.close()
 
 
 def test_sigterm_finishes_requests_and_exits_with_0(start):
@@ -592,7 +527,7 @@ def test_crash_loses_no_acknowledged_answer(start):
 # --- Many clients -------------------------------------------------------------
 
 
-def test_500_clients_at_once(start, capsys):
+def test_500_clients_at_once(start, module, capsys):
     server = start(students=500)
 
     async def student(number):
@@ -638,15 +573,15 @@ def test_500_clients_at_once(start, capsys):
     with capsys.disabled():
         for name, values in zip(("connect", "login"), zip(*times)):
             cuts = statistics.quantiles(values, n=100)
-            print(f"\nINDICATIVE ONLY, {name}: p50 {cuts[49] * 1e3:.1f} ms, p99 {cuts[98] * 1e3:.1f} ms")
+            print(f"\nINDICATIVE ONLY, {module}, {name}: p50 {cuts[49] * 1e3:.1f} ms, p99 {cuts[98] * 1e3:.1f} ms")
 
 
 # --- Starting -----------------------------------------------------------------
 
 
-def test_server_refuses_to_start_with_bad_settings(start, tmp_path):
+def test_server_refuses_to_start_with_bad_settings(start, module, tmp_path):
     def run(*flags):
-        command = [sys.executable, "-m", "server_async", *flags]
+        command = [sys.executable, "-m", module, *flags]
         return subprocess.run(command, cwd=REPO, capture_output=True, text=True, timeout=20)
 
     result = run("--server.prt", "1")

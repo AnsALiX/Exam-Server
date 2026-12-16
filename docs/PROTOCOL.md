@@ -3,8 +3,8 @@
 Status: **design decided (section 16).** The message format (sections 2 to 5) is
 implemented in `protocol.py`, durable storage (section 8) in `store.py`, the exam rules
 (sections 5 to 7, 9 and 10) in `session.py`, and the limits (section 14) in `limits.py`.
-`server_async.py` (V3) is the first server; the others do not exist yet, and no
-experiment has been run. Every number is a default based on the brief's targets and
+`server_async.py` (V3) and `server_threaded.py` (V1) use all of them. The pool server
+(V2) does not exist yet, and no experiment has been run. Every number is a default based on the brief's targets and
 simple calculations. The experiments may change them.
 
 References such as F5 or "brief 3.5" point to the
@@ -513,7 +513,7 @@ a round trip of about 120 ms and a TCP retransmission timeout (RTO) of roughly
 | Setting | Default | Justification |
 |---------|---------|---------------|
 | Heartbeat interval | 15 s without sending anything | Keeps NAT mappings active. With a save every 30 s, 2,000 clients send about 133 small requests per second in total. |
-| Idle timeout (server) | 45 s without a complete frame | Three heartbeat intervals. A mobile link can be down for about 25 s (six doubling retransmissions) and still recover in time. |
+| Idle timeout (server) | 45 s without a complete frame, not counting the time a reply takes | Three heartbeat intervals. A mobile link can be down for about 25 s (six doubling retransmissions) and still recover in time. |
 | First-frame timeout (server) | 10 s from accept to a complete LOGIN or RESUME | Limits how long a silent connection can hold a slot. The client connects only when the student presses Log in, so typing time does not count. |
 | Read timeout (server) | 10 s from the first byte of a frame to its last | A 40 KB answer takes about 0.2 s at 2 Mbps, so this allows for several retransmissions. The timer **must not** restart on each byte, or a slow client could hold the connection forever. |
 | Write timeout (server) | 30 s to send one reply | With 2% loss, TCP reaches only about 0.8 Mbps on the mobile path, so a 512 KiB paper takes about 5 s and the largest allowed reply (2.5 MiB) about 25 s. |

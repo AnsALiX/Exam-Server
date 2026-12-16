@@ -10,3 +10,4 @@ specification and the reasons behind major decisions.
 - [viva/member-a-server-async.md](viva/member-a-server-async.md): viva notes for `server_async.py`
 - [viva/member-b-metrics.md](viva/member-b-metrics.md): viva notes for `metrics.py`
 - [viva/member-b-limits.md](viva/member-b-limits.md): viva notes for `limits.py`
+- [viva/member-b-server-threaded.md](viva/member-b-server-threaded.md): viva notes for `server_threaded.py`

@@ -286,6 +286,9 @@ class Connection(asyncio.Protocol):
         self, kind: str, code: str | None, seconds: float = 0, late: bool = False
     ) -> None:
         self._waiting -= 1
+        if not self._waiting and self._last_frame_at is not None:
+            # Until now the client waited for us. That must not count as idle time.
+            self._last_frame_at = self._loop.time()
         self._server.limits.request_replied(self.state)
         self._server.metrics.request_finished(kind, code, seconds, late)
         self._update_reading()

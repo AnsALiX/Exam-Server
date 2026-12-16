@@ -34,6 +34,7 @@ server: # [1] [12]
   read_pause_bytes: 65536 # stop reading from a client with more unsent data than this
   after_submit_s: 5.0 # the server closes if the client has not done so by then
   shutdown_s: 10.0 # longest wait for requests in progress at shutdown
+  thread_stack_bytes: 524288 # only for server_threaded.py; at least 262144
   log_level: INFO
 
 socket: # [1] [11] null leaves the kernel's default

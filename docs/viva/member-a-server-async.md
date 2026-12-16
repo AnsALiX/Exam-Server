@@ -56,7 +56,7 @@ Other clients notice nothing.
 |---------|---------|--------|-----|
 | First frame | 10 s | At accept | A silent connection must not hold a place |
 | Read | 10 s | At the first byte of a frame | Stops slowloris, because more bytes do not restart it |
-| Idle | 45 s | At the last complete frame | Finds dead clients: three missed heartbeats |
+| Idle | 45 s | At the last complete frame or its reply | Finds dead clients: three missed heartbeats |
 | Write | 30 s | When a reply does not fit into the send buffer | Finds clients that do not read |
 
 There is one timer per connection, set to the earliest deadline. When a deadline moves further

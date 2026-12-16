@@ -67,6 +67,8 @@ class ServerSection:
     after_submit_s: float = 5
     # How long a shutdown waits for requests in progress.
     shutdown_s: float = 10
+    # Only for server_threaded.py: the stack of each connection's thread.
+    thread_stack_bytes: int = 524_288
     log_level: str = "INFO"
 
 

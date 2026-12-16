@@ -5,9 +5,9 @@ acknowledged answer. It is built in three concurrency models (asyncio,
 thread-per-connection, thread pool), then load tested and hardened in an
 isolated Docker lab.
 
-**Status: in progress.** The asyncio server (V3, `server_async.py`) runs and is tested, with
-everything it uses. The threaded and pool servers, the load generator, the lab and the
-experiments are still documented stubs.
+**Status: in progress.** The asyncio server (V3, `server_async.py`) and the threaded server
+(V1, `server_threaded.py`) run and are tested, with everything they use. The pool server, the
+load generator, the lab and the experiments are still documented stubs.
 
 ## Setup
 
@@ -50,8 +50,8 @@ python scripts/gen_paper.py              # data/paper_small.json and paper_large
 
 The credentials are random, made for invented students, and ignored by git.
 
-The servers import `limits.py` and `metrics.py`, which are Member B's files. The tests that
-start a server (`tests/test_server_async.py`) therefore pass only once Member B's files are
+The servers import `limits.py` and `metrics.py`, which are Member B's files, and
+`tests/test_server_async.py` also starts Member B's `server_threaded.py`. These tests therefore pass only once Member B's files are
 committed. The same applies to `tests/test_server_common.py`, because `server_common.py`
 imports `limits.py`.
 
