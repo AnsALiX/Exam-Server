@@ -54,6 +54,12 @@ between them. When it is closed, `store.find_duplicate()` only looks and never w
 5. Create the new session, then revoke the older ones.
 6. Tell the server to send `INVALID_TOKEN` to the old connection and close it.
 
+A student can log in at most 3 times in 60 s. Each LOGIN writes to the disk, and a client with valid
+credentials is not slowed down by the limits per address. Only successful logins count, so a stranger
+who guesses passwords cannot lock a student out. RESUME is not limited, because it is the normal way
+back after a lost connection. The refused client is told how long to wait: up to 60 s, but at most
+5 s near the deadline, so that it does not stay away until the exam is over.
+
 ### `_resume()`
 
 1. Look the token up in the database, so it also works after a restart.

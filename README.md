@@ -5,9 +5,9 @@ acknowledged answer. It is built in three concurrency models (asyncio,
 thread-per-connection, thread pool), then load tested and hardened in an
 isolated Docker lab.
 
-**Status: in progress.** `protocol.py`, `store.py`, `session.py`,
-`limits.py` and `metrics.py` are implemented and tested. The other modules are
-documented stubs, and no server runs yet.
+**Status: in progress.** The asyncio server (V3, `server_async.py`) runs and is tested, with
+everything it uses. The threaded and pool servers, the load generator, the lab and the
+experiments are still documented stubs.
 
 ## Setup
 
@@ -50,6 +50,28 @@ python scripts/gen_paper.py              # data/paper_small.json and paper_large
 
 The credentials are random, made for invented students, and ignored by git.
 
+The servers import `limits.py` and `metrics.py`, which are Member B's files. The tests that
+start a server (`tests/test_server_async.py`) therefore pass only once Member B's files are
+committed. The same applies to `tests/test_server_common.py`, because `server_common.py`
+imports `limits.py`.
+
+## Trying out the server
+
+Build the image and generate the test data first (see above). Then, in Git Bash or on Linux:
+
+```bash
+export MSYS_NO_PATHCONV=1    # only needed in Git Bash
+docker run --rm -d --name exam --network none -v "$(pwd -W 2>/dev/null || pwd):/app:ro" \
+    -v exam-data:/data exam-server python -m server_async --config config/server.example.yaml
+docker exec -it exam python tools/smoke_client.py
+docker logs exam    # JSON, one line per event
+docker stop exam    # shuts down in order
+```
+
+Student IDs and passwords are in `data/credentials.csv`. Commands of the client: `login`,
+`paper`, `save`, `resend`, `heartbeat`, `submit`, `drop`, `resume`, `quit`. The answers stay in
+the volume `exam-data`.
+
 ## Running everything
 
 `./run_all.sh` will run the tests, experiments and analysis. For now it runs the
@@ -61,6 +83,8 @@ tests and then exits with an error, because the rest is not implemented.
 |------|---------|-------|
 | `protocol.py`, `session.py`, `store.py` | Message format, exam rules, durable storage | A |
 | `server_async.py` | Asyncio server | A |
+| `server_common.py`, `config/` | Settings, socket options and logs for all servers | A |
+| `tools/smoke_client.py` | Small client for manual tests and the demo | A |
 | `server_threaded.py`, `server_pool.py` | Threaded and pool servers | B |
 | `limits.py`, `metrics.py` | Connection limits, measurements | B |
 | `loadgen/`, `labnet/` | Simulated students, Docker lab | C |

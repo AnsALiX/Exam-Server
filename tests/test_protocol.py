@@ -4,6 +4,7 @@ import json
 import random
 import re
 import socket
+import sys
 from pathlib import Path
 
 import pytest
@@ -121,6 +122,17 @@ def test_random_chunk_sizes():
         received += decoder.feed(data[:size])
         data = data[size:]
     assert received == messages
+
+
+def test_mid_frame_tells_whether_a_frame_is_incomplete():
+    frame = p.encode({"type": "HEARTBEAT", "token": "0" * 32})
+    decoder = FrameDecoder(Direction.CLIENT_TO_SERVER)
+    assert not decoder.mid_frame
+    for cut in (1, 4, 5, len(frame) - 1):  # inside and after the header, in the body
+        decoder.feed(frame[:cut])
+        assert decoder.mid_frame
+        decoder.feed(frame[cut:])
+        assert not decoder.mid_frame
 
 
 # --- Size limits --------------------------------------------------------------
@@ -302,6 +314,13 @@ def test_numbers_and_strings_are_not_interchangeable():
         p.validate_request({**REQUESTS["SAVE"], "answer": 1}, QUESTIONS)
 
 
+def short_id(value):
+    """Name for a test case. pytest puts it into an environment variable, which Windows
+    limits to 32,767 characters. 10,000 escaped Urdu letters are longer than that."""
+    text = str(value)
+    return text if len(text) <= 40 else f"{text[:5]}...{len(text)} characters"
+
+
 ACCEPTED = [
     ("LOGIN", "student_id", "x"),
     ("LOGIN", "student_id", "x" * 32),
@@ -342,7 +361,7 @@ REJECTED = [
 ]
 
 
-@pytest.mark.parametrize("name, field, value", ACCEPTED)
+@pytest.mark.parametrize("name, field, value", ACCEPTED, ids=short_id)
 def test_values_at_the_limits_are_accepted(name, field, value):
     p.validate_request({**REQUESTS[name], field: value}, QUESTIONS)
 
@@ -536,6 +555,11 @@ def test_default_write_buffer_holds_the_largest_reply_and_eight_small_ones():
         buffer.append(b"x" * 8 * 1024)
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="Windows accepts a whole non-blocking send() at once, however large, so the "
+    "send buffer never fills up",
+)
 def test_large_reply_over_a_real_socket():
     """The kernel's send buffer fills up, so the writer really blocks."""
     message = p.make_ack("GET_PAPER", None, 0, 0, paper="ہ" * 1_000_000)

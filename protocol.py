@@ -239,6 +239,11 @@ class FrameDecoder:
         self._missing = HEADER_BYTES
         self._failed = False
 
+    @property
+    def mid_frame(self) -> bool:
+        """Whether part of a frame has arrived; the read timeout then applies."""
+        return bool(self._buffer) or not self._reading_header
+
     def feed(self, data: bytes) -> list[Message]:
         """Add received bytes and return every message completed by them.
 

@@ -1,0 +1,80 @@
+# Settings of the exam servers, with their default values.
+#
+#   cp config/server.example.yaml config/server.yaml
+#   python -m server_async --config config/server.yaml
+#
+# Every setting is also a flag that overrides this file, for example
+#   python -m server_async --config config/server.yaml --server.port 9001
+#
+# The numbers in brackets are the sections of docs/PROTOCOL.md that explain a value.
+
+exam: # [9]
+  # Milliseconds since 1970, or a time with its zone. Do not change them during an exam,
+  # also not for a restart: exam_end is fixed. This example lasts a year, so that the
+  # server can be tried out at any time. For a real exam, set the real times.
+  exam_start: "2026-12-01T09:00:00+05:00"
+  exam_end: "2027-12-01T10:00:00+05:00"
+  grace_ms: 15000
+  token_extra_ms: 600000 # [10] how long a token stays valid after the grace window
+  paper_path: data/paper_small.json # [16] E8 uses data/paper_large.json
+  credentials_path: data/credentials.db.json
+  retry_after_ms: 1000 # [14] after a storage failure, or a second GET_PAPER
+  drain_timeout_ms: 30000 # longest wait for requests in progress before finalizing
+  workers: 128 # threads that wait for the disk
+  max_bad_requests: 20 # [2] for each connection
+  max_logins: 3 # [14] for each student, within login_window_ms
+  login_window_ms: 60000
+  final_phase_ms: 60000 # [14] shorter waiting times from this long before exam_end
+  final_login_retry_ms: 5000
+
+server: # [1] [12]
+  host: 0.0.0.0
+  port: 9000 # 0 picks a free one
+  backlog: 1024 # E2 varies this, together with net.core.somaxconn
+  read_pause_bytes: 65536 # stop reading from a client with more unsent data than this
+  after_submit_s: 5.0 # the server closes if the client has not done so by then
+  shutdown_s: 10.0 # longest wait for requests in progress at shutdown
+  log_level: INFO
+
+socket: # [1] [11] null leaves the kernel's default
+  tcp_nodelay: true # E3 and E8 switch it off
+  keepalive: true
+  keepalive_idle_s: 60
+  keepalive_interval_s: 10
+  keepalive_probes: 3
+  send_buffer: null # bytes; E8 varies both
+  receive_buffer: null
+  tcp_user_timeout_ms: null # E6 may compare it
+
+store: # [8]
+  path: /data/exam.db # never under /app
+  policy: group_commit # or per_save; E3 compares them
+  max_batch: 64
+  max_wait_ms: 5.0
+
+limits: # [1] [12] [14]
+  max_connections: 2500
+  max_in_flight: 2000
+  max_close_wait: 200
+  max_requests_per_connection: 8
+  ip_connections_per_second: 100.0
+  ip_burst: 200
+  ip_max_not_logged_in: 200
+  token_requests_per_second: 5.0
+  token_burst: 20
+  overload_retry_ms: 2000
+  overload_returns_per_second: 1000.0
+  max_retry_ms: 5000
+  final_max_retry_ms: 1000
+  max_idle_entries: 10000
+
+timeouts: # [11] [12] in seconds
+  first_frame: 10.0
+  read: 10.0
+  idle: 45.0
+  write: 30.0
+  close_wait: 1.0
+
+metrics:
+  path: /data/metrics.jsonl
+  interval_s: 1.0

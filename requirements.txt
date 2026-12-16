@@ -1,2 +1,3 @@
-# The servers use only the Python standard library (3.10+).
+# The servers need Python 3.10+ and one package, for reading their config file.
+PyYAML==6.0.5
 pytest>=8,<9

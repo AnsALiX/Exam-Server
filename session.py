@@ -61,6 +61,7 @@ import logging
 import secrets
 import threading
 import time
+from collections import deque
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -98,6 +99,15 @@ class ExamConfig:
     # closes it: a correct client never gets this far, and the connection would
     # otherwise stay useful to an attacker for ever.
     max_bad_requests: int = 20
+    # Successful LOGINs of one student within the window. Each one writes to the
+    # disk, and the limits per address do not slow down a client that can log in.
+    max_logins: int = 3
+    login_window_ms: int = 60_000
+    # From this long before exam_end until the grace window has ended, refused clients
+    # are asked to wait only a short time: a longer wait could miss the deadline.
+    # limits.py uses this period as well.
+    final_phase_ms: int = 60_000
+    final_login_retry_ms: int = 5_000
 
     def __post_init__(self) -> None:
         if self.exam_end <= self.exam_start:
@@ -106,6 +116,9 @@ class ExamConfig:
     @property
     def grace_end(self) -> int:
         return self.exam_end + self.grace_ms
+
+    def in_final_phase(self, now: int) -> bool:
+        return self.exam_end - self.final_phase_ms <= now < self.grace_end
 
     @property
     def token_end(self) -> int:
@@ -318,6 +331,8 @@ class ExamService:
         self._student_locks: dict[str, threading.Lock] = {}
         self._active: dict[str, ConnState] = {}
         self._last_ip: dict[str, str] = {}
+        # Times of the latest logins. Each entry is guarded by its student's lock.
+        self._logins: dict[str, deque[int]] = {}
 
         # Counts the requests that arrived in time and are not finished, so that
         # finalize() can wait for them.
@@ -448,6 +463,11 @@ class ExamService:
         """The reply to GET_PAPER is completely written; allow another one."""
         conn.paper_in_flight = False
 
+    def active_sessions(self) -> int:
+        """Number of sessions with an open connection, for metrics.py."""
+        with self._registry_lock:
+            return len(self._active)
+
     def disconnected(self, conn: ConnState) -> None:
         """The connection ended. The session stays valid for RESUME."""
         with self._registry_lock:
@@ -514,6 +534,18 @@ class ExamService:
             if arrived_at >= self._config.grace_end:
                 return self._closed(message, p.ENDED)
 
+            wait_ms = self._login_wait_ms(student_id)
+            if wait_ms > 0:
+                # Closes, like every RATE_LIMITED before login. The connection gets
+                # no token, so limits.py does not refund its address either.
+                return self._error(
+                    message,
+                    p.RATE_LIMITED,
+                    "too many logins, retry later",
+                    close_conn=conn,
+                    retry_after_ms=wait_ms,
+                )
+
             # Until the new session exists, the old token stays valid. If the store
             # fails now, a reset lets the old client come back with RESUME.
             old = self._take_over(student_id, actions)
@@ -523,6 +555,7 @@ class ExamService:
 
             token = secrets.token_hex(16)
             self._store.create_session(token, student_id)
+            self._logins[student_id].append(self._clock())
             revoked = self._store.revoke_sessions(student_id, token)
             if revoked:
                 log.warning(
@@ -576,6 +609,23 @@ class ExamService:
                 held_seqs=held_seqs,
                 submitted=submitted,
             )
+
+    def _login_wait_ms(self, student_id: str) -> int:
+        """Return how long the student must wait to log in again; 0 if not at all."""
+        now, window = self._clock(), self._config.login_window_ms
+        times = self._logins.setdefault(student_id, deque())
+        # A time in the future means that the server's clock was set back. Drop it,
+        # or the student could be locked out for that long.
+        while times and not 0 <= now - times[0] < window:
+            times.popleft()
+        if len(times) < self._config.max_logins:
+            return 0
+        wait_ms = times[0] + window - now
+        if self._config.in_final_phase(now):
+            # Shorter than the real wait, so a client that returns on time may be
+            # refused again. It must not give up until after the deadline, though.
+            return min(wait_ms, self._config.final_login_retry_ms)
+        return wait_ms
 
     def _student_lock(self, student_id: str) -> threading.Lock:
         with self._registry_lock:

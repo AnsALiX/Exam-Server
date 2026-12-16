@@ -42,7 +42,9 @@ class Exam:
 
     def __init__(self, folder, limits=None, **settings):
         self.folder = folder
-        self.settings = settings
+        # Most tests log in often while the fake clock stands still. The real limit
+        # has tests of its own.
+        self.settings = {"max_logins": 1000, **settings}
         self.limits = limits
         self.clock = FakeClock()
         records = {
@@ -639,6 +641,92 @@ def test_paper_with_bad_question_ids_is_refused(tmp_path, ids):
     path.write_text(json.dumps({"questions": [{"question_id": i} for i in ids]}))
     with pytest.raises(ValueError):
         ss.load_paper(str(path))
+
+
+# --- Too many logins ----------------------------------------------------------
+
+
+@pytest.fixture
+def strict(tmp_path):
+    exam = Exam(tmp_path, max_logins=ExamConfig(START, END).max_logins)
+    yield exam
+    exam.close()
+
+
+def try_login(exam, student="alice", password=None):
+    conn = ConnState("10.0.0.1")
+    password = password or STUDENTS[student]
+    return conn, exam.send(conn, p.LOGIN, student_id=student, credential=password)
+
+
+def test_at_most_3_logins_per_student_in_60_s(strict):
+    conns = []
+    for _ in range(3):
+        conns.append(strict.login())
+        strict.clock.now += 10_000
+    refused, result = try_login(strict)
+    assert_error(result, "RATE_LIMITED", close=True, retry_after_ms=30_000)
+    assert refused.token is None  # so limits.py gives nothing back
+
+    # The current session is not disturbed, and can still move by RESUME.
+    assert_ack(strict.save(conns[2], 1))
+    assert not conns[2].detached
+    assert_ack(strict.resume(conns[2].token, 1)[1], held_seqs=[1])
+    strict.login("bob")  # other students are unaffected
+
+    strict.clock.now += 29_999
+    assert_error(try_login(strict)[1], "RATE_LIMITED", close=True, retry_after_ms=1)
+    strict.clock.now += 1
+    strict.login()  # refused attempts did not extend the wait
+    assert_error(try_login(strict)[1], "RATE_LIMITED", close=True, retry_after_ms=10_000)
+
+
+@pytest.mark.parametrize(
+    "now, wait",
+    [
+        (END - 60_001, 60_000),
+        (END - 60_000, 5_000),
+        (END, 5_000),
+        (GRACE_END - 1, 5_000),
+    ],
+)
+def test_login_wait_is_short_near_the_deadline(strict, now, wait):
+    strict.clock.now = now
+    for _ in range(3):
+        strict.login()
+    assert_error(try_login(strict)[1], "RATE_LIMITED", close=True, retry_after_ms=wait)
+
+
+def test_short_login_waits_stay_short_near_the_deadline(strict):
+    strict.clock.now = END - 58_000
+    for _ in range(3):
+        strict.login()
+    strict.clock.now += 59_000
+    assert_error(try_login(strict)[1], "RATE_LIMITED", close=True, retry_after_ms=1_000)
+    strict.clock.now += 1_000
+    strict.login()  # the limit itself is the same as always
+
+
+def test_failed_logins_do_not_count(strict):
+    for _ in range(10):
+        assert_error(try_login(strict, password="wrong")[1], "AUTH_FAILED")
+    for _ in range(3):
+        strict.login()
+    # A stranger cannot find out that the student has been logging in.
+    assert_error(try_login(strict, password="wrong")[1], "AUTH_FAILED")
+
+
+def test_login_limit_survives_a_clock_that_is_set_back(strict):
+    for _ in range(3):
+        strict.login()
+    strict.clock.now -= 500
+    strict.login()
+
+
+def test_login_limit_is_exact_with_threads(strict):
+    with ThreadPoolExecutor(10) as pool:
+        replies = list(pool.map(lambda _: try_login(strict)[1].reply["type"], range(10)))
+    assert replies.count("ACK") == 3
 
 
 # --- Too many invalid requests ------------------------------------------------

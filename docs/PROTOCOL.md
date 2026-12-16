@@ -1,12 +1,11 @@
 # Exam Server Application Protocol
 
 Status: **design decided (section 16).** The message format (sections 2 to 5) is
-implemented in `protocol.py`, durable storage (section 8) in `store.py`, and the
-exam rules (sections 5 to 7, 9 and 10) in `session.py`, and the limits (section 14) in
-`limits.py`. No server exists and no
-experiment has been run yet. Every
-number is a default based on the brief's targets and simple calculations. The
-experiments may change them.
+implemented in `protocol.py`, durable storage (section 8) in `store.py`, the exam rules
+(sections 5 to 7, 9 and 10) in `session.py`, and the limits (section 14) in `limits.py`.
+`server_async.py` (V3) is the first server; the others do not exist yet, and no
+experiment has been run. Every number is a default based on the brief's targets and
+simple calculations. The experiments may change them.
 
 References such as F5 or "brief 3.5" point to the
 [assignment brief](assignment_statement.pdf).
@@ -260,7 +259,7 @@ connection is about to be closed. Some codes add further fields (section 5).
 | `BAD_REQUEST` | The frame is readable but a field or value is not acceptable (section 2). `message` names the problem. | | Stays open, for the first 20 |
 | `AUTH_FAILED` | LOGIN has a wrong student ID or credential. The message does not say which, so valid IDs cannot be discovered. | | Stays open; closes on the 3rd failure |
 | `INVALID_TOKEN` | The token is unknown, expired, replaced by a newer LOGIN, or not the one this connection belongs to | | Stays open so the client can LOGIN; counts as a failure towards the same limit of 3. Exception: a connection replaced by a newer LOGIN is closed. |
-| `RATE_LIMITED` | This IP address (before login) or token (after login) exceeded its limit (section 14), or a second GET_PAPER arrived while the paper is still being sent (section 3) | `retry_after_ms` | Before login: closes. After login: stays open. |
+| `RATE_LIMITED` | This IP address (before login) or token (after login) exceeded its limit (section 14), one student logged in too often (section 14), or a second GET_PAPER arrived while the paper is still being sent (section 3) | `retry_after_ms` | Before login: closes. After login: stays open. |
 | `OVERLOADED` | The server as a whole is full | `retry_after_ms` | Connection limit reached: closes. Too many requests in progress: stays open, because a reconnect would cost the server more than a retry. |
 | `EXAM_CLOSED` | The exam is not accepting this request | `reason`: `NOT_STARTED` (with `retry_after_ms`), `ENDED` or `SUBMITTED` | Stays open; the client closes it |
 | `DUPLICATE_OK` | A SAVE or SUBMIT was already stored. **This is a success**, sent in an `ACK`, not an `ERROR`. | | Stays open |
@@ -555,6 +554,7 @@ sockets are spread over the clients and do not build up on the server.
 | `EXAM_CLOSED` | Client | Closes after showing the result, or keeps the connection if the reason is `NOT_STARTED`. The idle timeout is the fallback. |
 | Error with `close: true`, including overload | Client, if it cooperates | The server sends the error, then waits up to 1 s for the client to close, discarding anything it receives. After that, the server closes. |
 | Idle timeout | Server | Reset (RST): the peer is probably gone. |
+| First-frame, read or write timeout | Server | Reset (RST): the peer is silent, too slow or gone, and no reply is owed that it could read. |
 | Old connection after RESUME | Server | Reset (RST), for the same reason. |
 | Server shutdown | Server | Finishes writes in progress, sends their ACKs, then closes. |
 
@@ -632,6 +632,7 @@ one IP address**. A strict per-IP limit would lock out the whole lab.
 | Phase | Limit by | Default | Reason |
 |-------|----------|---------|--------|
 | Before LOGIN or RESUME | IP address | 100 new connections per second (burst 200), and 200 connections not yet logged in | The address is all the server knows. 1,000 lab students logging in over 10 s make 100 connections per second. |
+| Successful LOGINs | Student | 3 in 60 s | Each one writes to disk, and a client that can log in is not slowed down by the limit per IP address. |
 | After LOGIN or RESUME | Token | 5 requests per second (burst 20), and 1 connection | The token identifies one student, so a misbehaving client affects only itself. Normal use is about 1 request every 15 s. |
 
 Once a connection has logged in, it **no longer counts** towards its IP address's
@@ -649,17 +650,25 @@ Connections that fail to log in or stay silent return nothing, and still use up 
 |--------------------|------------------|
 | `OVERLOADED`: too many connections or requests in the whole server | 2,000 to 5,000, increasing with the number of clients refused recently |
 | `RATE_LIMITED` before login | Up to 5,000, increasing in the same way |
+| `RATE_LIMITED`: too many LOGINs of one student | Until the next LOGIN is allowed, at most 60,000 (5,000 near the deadline, see below) |
 | `RATE_LIMITED` after login | Until the next request is allowed, at most 200 |
 | Second GET_PAPER while the paper is being sent, or a storage failure | 1,000 |
 
-In the **last 60 s of the exam and in the grace window** it is at most 1,000 for all of
-them. A longer wait could miss the deadline.
+In the **last 60 s of the exam and in the grace window** it is at most 1,000, or at most
+5,000 after too many LOGINs. A longer wait could miss the deadline. The limit on LOGINs
+itself stays the same, so a client that returns after 5 s may be refused again.
+
+**Too many LOGINs.** The 4th successful LOGIN of a student within 60 s gets
+`RATE_LIMITED`, and the connection closes. The existing session continues, and no token
+is returned to the IP address. Wrong passwords do not count, so a stranger cannot lock a
+student out. RESUME is not limited in this way: it is the normal way back after a lost
+connection, and it writes nothing to disk.
 
 **Remaining weakness:** an attacker inside the lab shares its IP address and can
 use up its login allowance, which delays logins from that lab. Students who are
 already logged in are not affected. E7 measures this. A client with valid credentials
-gets its token back each time, so the limit per IP address does not stop it from logging
-in again and again.
+gets its token back each time, so the limit per IP address does not slow it down. The limit
+on LOGINs per student covers that case.
 
 These limits act only on connections the kernel has accepted. A SYN flood must be
 handled below the application, for example with SYN cookies.
@@ -785,6 +794,7 @@ sequenceDiagram
 | 9 | Paper size | Configurable synthetic paper: about 20 KB by default, about 512 KB (for example 40 questions) for E8 | 1, 2 |
 | 10 | Many invalid requests | `BAD_FRAME` and close after 20 `BAD_REQUEST` replies on one connection | 2, 5 |
 | 11 | Reconnecting labs | A successful LOGIN or RESUME returns the per-IP token; refused clients wait at most 1 s near the deadline | 14 |
+| 12 | Repeated logins | At most 3 successful LOGINs per student in 60 s | 14 |
 
 **Why two paper sizes:** if all 2,000 students download the paper within 10 s, the
 512 KB paper needs about 840 Mbps on average, and the 20 KB paper about 33 Mbps.

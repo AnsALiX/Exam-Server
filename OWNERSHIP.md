@@ -24,6 +24,8 @@ The owner directs, tests and reviews their part, and defends it in the viva.
 | `session.py` | A | E3, E5, E8 | 3, 4: session handling |
 | `store.py` | A | E3, E5, E8 | 3, 4: storage and zero-loss guarantee |
 | `server_async.py` | A | E3, E5, E8 | 3, 4: asyncio model |
+| `server_common.py`, `config/` | A | E3, E5, E8 | 4: settings and socket options for all servers |
+| `tools/smoke_client.py` | A | E3, E5, E8 | 4: manual testing and demo |
 | `server_threaded.py` | B | E1, E4, E7 | 4: threaded model |
 | `server_pool.py` | B | E1, E4, E7 | 4: thread-pool model |
 | `limits.py` | B | E1, E4, E7 | 8: hardening |
