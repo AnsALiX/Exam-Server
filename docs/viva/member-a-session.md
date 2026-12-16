@@ -21,7 +21,7 @@ All three servers use the same rules, so E1 compares only how they handle connec
 | `ExamConfig` | Start, end, grace window and file paths |
 | `Credentials` | Salted hashes in memory; checks a password |
 | `load_paper()` | Loads the paper and checks that the largest reply fits in a frame |
-| `ConnState` | What we know about one connection: IP, token, failures, "detached" flag |
+| `ConnState` | What we know about one connection: IP, token, failures, invalid requests, "detached" flag |
 | `HandlerResult`, `Action` | The reply, and what the server must do to connections |
 | `Limits` | Interface for Member B's `limits.py`; accepts everything for now |
 | `ExamService` | Applies the rules |
@@ -73,6 +73,13 @@ and does nothing.
 Checks the `detached` flag a second time while holding `write_lock`. Without this, a takeover
 between the first check and the write could let a save through that the new connection was
 never told about.
+
+### `_bad_request()`
+
+Every `BAD_REQUEST` goes through here and is counted for its connection. After 20 of them, the next
+one becomes `BAD_FRAME` and the connection closes. Without this, a faulty or hostile client could
+keep the server busy with invalid requests for ever. The limits cannot do it: they only count such
+requests, because the fields are checked before the limits.
 
 ### `_get_paper()`
 

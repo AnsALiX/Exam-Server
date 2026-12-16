@@ -94,6 +94,10 @@ class ExamConfig:
     drain_timeout_ms: int = 30_000
     # Threads for handle_async(). A group commit cannot be larger than this.
     workers: int = 128
+    # BAD_REQUEST replies on one connection. The next one becomes a BAD_FRAME that
+    # closes it: a correct client never gets this far, and the connection would
+    # otherwise stay useful to an attacker for ever.
+    max_bad_requests: int = 20
 
     def __post_init__(self) -> None:
         if self.exam_end <= self.exam_start:
@@ -197,6 +201,7 @@ class ConnState:
     token: str | None = None
     student_id: str | None = None
     failures: int = 0
+    bad_requests: int = 0
     submitted: bool = False
     paper_in_flight: bool = False
     # Set once another connection took over, or this one ended. It is never reset.
@@ -361,13 +366,13 @@ class ExamService:
             p.validate_request(message, None)  # question_id comes later
         except p.RequestError as exc:
             self._limits.count_rejected(conn)
-            return self._error(message, p.BAD_REQUEST, str(exc))
+            return self._bad_request(conn, message, str(exc))
 
         if request_type in (p.LOGIN, p.RESUME):
             if conn.token is not None:
                 self._limits.count_rejected(conn)
-                return self._error(
-                    message, p.BAD_REQUEST, "this connection already has a session"
+                return self._bad_request(
+                    conn, message, "this connection already has a session"
                 )
         elif message["token"] != conn.token or arrived_at >= self._config.token_end:
             # conn.token is None before LOGIN or RESUME, so this also enforces
@@ -639,7 +644,7 @@ class ExamService:
         try:
             p.check_question_id(message, self._question_ids)
         except p.RequestError as exc:
-            return self._error(message, p.BAD_REQUEST, str(exc))
+            return self._bad_request(conn, message, str(exc))
 
         with conn.write_lock:
             # Checked under the lock: a takeover sets the flag and then waits for
@@ -648,7 +653,7 @@ class ExamService:
                 return HandlerResult(None)
             reason = self._closed_reason(conn, arrived_at)
             if reason is not None:
-                return self._answer_when_closed(message, reason)
+                return self._answer_when_closed(conn, message, reason)
             # Finds duplicates by itself, so no separate check is needed here.
             late = arrived_at >= self._config.exam_end
             result = self._store_request(message, late)
@@ -656,7 +661,7 @@ class ExamService:
                 self._finalize_again()
 
             if result is Result.CONFLICT:
-                return self._conflict(message)
+                return self._conflict(conn, message)
             if message["type"] == p.SUBMIT:
                 conn.submitted = True
             if late:
@@ -680,7 +685,9 @@ class ExamService:
             late,
         )
 
-    def _answer_when_closed(self, message: Message, reason: str) -> HandlerResult:
+    def _answer_when_closed(
+        self, conn: ConnState, message: Message, reason: str
+    ) -> HandlerResult:
         """Nothing new is stored, but a retry of something stored is confirmed."""
         result = self._store.find_duplicate(
             message["token"],
@@ -692,7 +699,7 @@ class ExamService:
         if result is None:
             return self._closed(message, reason)
         if result is Result.CONFLICT:
-            return self._conflict(message)
+            return self._conflict(conn, message)
         return self._stored(message, result)
 
     def _closed_reason(self, conn: ConnState, arrived_at: int) -> str | None:
@@ -780,9 +787,21 @@ class ExamService:
         close = conn.failures >= MAX_FAILURES
         return self._error(message, code, text, close_conn=conn if close else None)
 
-    def _conflict(self, message: Message) -> HandlerResult:
-        return self._error(
-            message, p.BAD_REQUEST, "seq was already used with different content"
+    def _bad_request(
+        self, conn: ConnState, message: Message, text: str
+    ) -> HandlerResult:
+        """BAD_REQUEST, or BAD_FRAME and close if this connection had too many."""
+        conn.bad_requests += 1
+        if conn.bad_requests > self._config.max_bad_requests:
+            # Still names the request, so the client knows which one was refused.
+            return self._error(
+                message, p.BAD_FRAME, "too many invalid requests", close_conn=conn
+            )
+        return self._error(message, p.BAD_REQUEST, text)
+
+    def _conflict(self, conn: ConnState, message: Message) -> HandlerResult:
+        return self._bad_request(
+            conn, message, "seq was already used with different content"
         )
 
     def _closed(

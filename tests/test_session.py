@@ -641,6 +641,44 @@ def test_paper_with_bad_question_ids_is_refused(tmp_path, ids):
         ss.load_paper(str(path))
 
 
+# --- Too many invalid requests ------------------------------------------------
+
+
+def test_after_20_bad_requests_the_connection_is_closed(exam):
+    conn, other = exam.login(), exam.login("bob")
+    assert_ack(exam.save(conn, 1, "first"))
+    causes = [
+        lambda: exam.save(conn, 0),  # invalid field
+        lambda: exam.save(conn, 2, question="Q99"),  # not in the paper
+        lambda: exam.save(conn, 1, "changed"),  # seq used with other content
+        lambda: exam.send(conn, p.RESUME, token=conn.token, last_seen_seq=0),
+    ]
+    for i in range(20):
+        assert_error(causes[i % 4](), "BAD_REQUEST")
+        assert_ack(exam.send(conn, p.HEARTBEAT))  # valid ones do not reset the count
+    result = exam.save(conn, 1, "changed")
+    assert_error(result, "BAD_FRAME", close=True, request="SAVE", seq=1)
+    assert_error(exam.save(other, 0), "BAD_REQUEST")  # counted per connection
+
+    # The session is still good on a new connection.
+    new, result = exam.resume(conn.token, 1)
+    assert_ack(result, held_seqs=[1])
+    assert_error(exam.save(new, 0), "BAD_REQUEST")
+
+
+def test_limit_of_bad_requests_applies_before_login_and_after_the_end(exam):
+    stranger, student = ConnState("10.0.0.9"), exam.login()
+    assert_ack(exam.save(student, 1, "first"))
+    exam.clock.now = GRACE_END
+    for send in (
+        lambda: exam.send(stranger, p.LOGIN, student_id=""),
+        lambda: exam.save(student, 1, "changed"),
+    ):
+        for _ in range(20):
+            assert_error(send(), "BAD_REQUEST")
+        assert_error(send(), "BAD_FRAME", close=True)
+
+
 # --- Limits hook --------------------------------------------------------------
 
 

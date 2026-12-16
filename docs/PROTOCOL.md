@@ -2,7 +2,8 @@
 
 Status: **design decided (section 16).** The message format (sections 2 to 5) is
 implemented in `protocol.py`, durable storage (section 8) in `store.py`, and the
-exam rules (sections 5 to 7, 9 and 10) in `session.py`. No server exists and no
+exam rules (sections 5 to 7, 9 and 10) in `session.py`, and the limits (section 14) in
+`limits.py`. No server exists and no
 experiment has been run yet. Every
 number is a default based on the brief's targets and simple calculations. The
 experiments may change them.
@@ -20,7 +21,9 @@ References such as F5 or "brief 3.5" point to the
 - The server processes the requests on one connection in order, and replies in
   the same order.
 - A client may have at most **8 requests awaiting a reply**. This lets it resend
-  quickly after a reconnect without flooding the server.
+  quickly after a reconnect without flooding the server. Each request beyond that
+  gets `RATE_LIMITED`, in its turn. As in section 5, the connection closes before
+  login and stays open after it.
 - The connection is **plain TCP, for use in the isolated lab only**. Credentials
   and tokens can be read on the network, so real use would require TLS.
 - Both sides set `TCP_NODELAY`. Messages are small, and Nagle's algorithm
@@ -101,6 +104,11 @@ acceptable:
 
 The connection stays open, because the server still knows where the next frame
 starts. One bad answer should not disconnect the student.
+
+After **20 `BAD_REQUEST` replies** on one connection, the next unacceptable request gets
+`BAD_FRAME` and the server closes. A correct client never sends that many, and the
+connection could otherwise be used for ever to keep the server busy. This `BAD_FRAME`
+still carries the `request` and `seq` of the refused request.
 
 In both cases the client **must not** automatically send the same request again,
 because it would fail again.
@@ -248,8 +256,8 @@ connection is about to be closed. Some codes add further fields (section 5).
 
 | Code | When it is sent | Extra fields | Connection |
 |------|-----------------|--------------|------------|
-| `BAD_FRAME` | The stream is corrupted: bad length, invalid UTF-8 or JSON, not an object, or unknown type (section 2) | | Closes |
-| `BAD_REQUEST` | The frame is readable but a field or value is not acceptable (section 2). `message` names the problem. | | Stays open |
+| `BAD_FRAME` | The stream is corrupted: bad length, invalid UTF-8 or JSON, not an object, or unknown type (section 2). Also sent for an unacceptable request after 20 `BAD_REQUEST` replies. | | Closes |
+| `BAD_REQUEST` | The frame is readable but a field or value is not acceptable (section 2). `message` names the problem. | | Stays open, for the first 20 |
 | `AUTH_FAILED` | LOGIN has a wrong student ID or credential. The message does not say which, so valid IDs cannot be discovered. | | Stays open; closes on the 3rd failure |
 | `INVALID_TOKEN` | The token is unknown, expired, replaced by a newer LOGIN, or not the one this connection belongs to | | Stays open so the client can LOGIN; counts as a failure towards the same limit of 3. Exception: a connection replaced by a newer LOGIN is closed. |
 | `RATE_LIMITED` | This IP address (before login) or token (after login) exceeded its limit (section 14), or a second GET_PAPER arrived while the paper is still being sent (section 3) | `retry_after_ms` | Before login: closes. After login: stays open. |
@@ -629,9 +637,29 @@ one IP address**. A strict per-IP limit would lock out the whole lab.
 Once a connection has logged in, it **no longer counts** towards its IP address's
 limit. This is what allows 1,000 students behind one address to stay connected.
 
+A successful LOGIN or RESUME also **returns the new-connection token** that the
+connection used. Clients that log in are therefore limited only by the 200 connections
+not yet logged in, so a whole lab can reconnect within seconds after a server restart.
+Connections that fail to log in or stay silent return nothing, and still use up the
+100 per second.
+
+**How long refused clients wait.** `retry_after_ms` depends on the limit:
+
+| Refused because of | `retry_after_ms` |
+|--------------------|------------------|
+| `OVERLOADED`: too many connections or requests in the whole server | 2,000 to 5,000, increasing with the number of clients refused recently |
+| `RATE_LIMITED` before login | Up to 5,000, increasing in the same way |
+| `RATE_LIMITED` after login | Until the next request is allowed, at most 200 |
+| Second GET_PAPER while the paper is being sent, or a storage failure | 1,000 |
+
+In the **last 60 s of the exam and in the grace window** it is at most 1,000 for all of
+them. A longer wait could miss the deadline.
+
 **Remaining weakness:** an attacker inside the lab shares its IP address and can
 use up its login allowance, which delays logins from that lab. Students who are
-already logged in are not affected. E7 measures this.
+already logged in are not affected. E7 measures this. A client with valid credentials
+gets its token back each time, so the limit per IP address does not stop it from logging
+in again and again.
 
 These limits act only on connections the kernel has accepted. A SYN flood must be
 handled below the application, for example with SYN cookies.
@@ -755,6 +783,8 @@ sequenceDiagram
 | 7 | Invalid content | `BAD_REQUEST`, and the connection stays open | 2, 5, 7, 13 |
 | 8 | Limits | Defaults accepted; E1 and E7 validate them | 1, 14 |
 | 9 | Paper size | Configurable synthetic paper: about 20 KB by default, about 512 KB (for example 40 questions) for E8 | 1, 2 |
+| 10 | Many invalid requests | `BAD_FRAME` and close after 20 `BAD_REQUEST` replies on one connection | 2, 5 |
+| 11 | Reconnecting labs | A successful LOGIN or RESUME returns the per-IP token; refused clients wait at most 1 s near the deadline | 14 |
 
 **Why two paper sizes:** if all 2,000 students download the paper within 10 s, the
 512 KB paper needs about 840 Mbps on average, and the 20 KB paper about 33 Mbps.

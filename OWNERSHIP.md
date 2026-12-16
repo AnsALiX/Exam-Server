@@ -33,6 +33,9 @@ The owner directs, tests and reviews their part, and defends it in the viva.
 | `experiments/` | C | E2, E6 | 5: experiment method |
 | `analysis/` | C | E2, E6 | 6, 7: data analysis |
 
+`analysis/metrics_to_csv.py` was written together with `metrics.py` (B), but it is in
+`analysis/` and goes in Member C's zip.
+
 The experiments column lists all of a member's experiments, not a per-file
 mapping.
 
