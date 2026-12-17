@@ -11,3 +11,4 @@ specification and the reasons behind major decisions.
 - [viva/member-b-metrics.md](viva/member-b-metrics.md): viva notes for `metrics.py`
 - [viva/member-b-limits.md](viva/member-b-limits.md): viva notes for `limits.py`
 - [viva/member-b-server-threaded.md](viva/member-b-server-threaded.md): viva notes for `server_threaded.py`
+- [viva/member-c-labnet.md](viva/member-c-labnet.md): viva notes for `labnet/`

@@ -7,7 +7,8 @@ isolated Docker lab.
 
 **Status: in progress.** The asyncio server (V3, `server_async.py`) and the threaded server
 (V1, `server_threaded.py`) run and are tested, with everything they use. The pool server, the
-load generator, the lab and the experiments are still documented stubs.
+load generator and the experiments are still documented stubs. The Docker lab
+(`labnet/`) runs and is verified.
 
 ## Setup
 
@@ -89,7 +90,7 @@ tests and then exits with an error, because the rest is not implemented.
 | `limits.py`, `metrics.py` | Connection limits, measurements | B |
 | `loadgen/`, `labnet/` | Simulated students, Docker lab | C |
 | `experiments/`, `analysis/` | Experiment runners, tables and figures | C |
-| `Dockerfile`, `scripts/` | Linux test environment | Shared |
+| `Dockerfile`, `scripts/` | Linux image for tests and the lab | Shared |
 | `tests/`, `docs/`, `evidence/`, `report/` | Tests, design notes, run output, report | Shared |
 
 ## Project documents

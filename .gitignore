@@ -9,9 +9,12 @@ venv/
 *.db
 *.db-*
 
-# Test credentials, see scripts/gen_credentials.py
-data/credentials.csv
-data/credentials.db.json
+# Generated test data: credentials (scripts/gen_credentials.py) and papers
+# (scripts/gen_paper.py). Regenerate them instead of committing them.
+data/
+
+# The lab's effective settings, written by labnet/up.sh
+labnet/.env
 
 # Evidence is committed (deliverable D3), except full-payload captures.
 evidence/**/full_*.pcap
