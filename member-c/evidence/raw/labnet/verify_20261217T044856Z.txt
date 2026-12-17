@@ -1,0 +1,111 @@
+== Environment, 2026-12-17T04:48:56Z
+Docker 29.9.3, kernel 6.18.58.1-microsoft-standard-WSL2
+Docker Desktop, 4 CPUs, 6216536064 bytes of memory
+
+== Server settings
+PASS net.core.somaxconn = 4096 (wanted 4096)
+PASS net.ipv4.tcp_max_syn_backlog = 4096 (wanted 4096)
+PASS net.ipv4.tcp_syncookies = 1 (wanted 1)
+PASS /data is on: volume exam-lab_exam-data
+PASS the database is there
+
+== Links, as configured on the routers
+nat-router: qdisc netem 800d: dev eth0 root refcnt 2 limit 1000 delay 2ms rate 100Mbit
+nat-router: qdisc netem 800c: dev eth1 root refcnt 2 limit 1000 delay 2ms rate 100Mbit
+hostel-router: qdisc netem 800a: dev eth0 root refcnt 2 limit 500 delay 15ms loss 0.1% rate 10Mbit
+hostel-router: qdisc netem 800b: dev eth1 root refcnt 2 limit 500 delay 15ms loss 0.1% rate 10Mbit
+mobile-router: qdisc netem 8009: dev eth0 root refcnt 2 limit 300 delay 60ms  20ms loss 2% rate 2Mbit
+mobile-router: qdisc netem 8008: dev eth1 root refcnt 2 limit 300 delay 60ms  20ms loss 2% rate 2Mbit
+
+== Addresses that the server sees
+      2 172.30.1.2
+      1 172.30.20.128
+      1 172.30.30.128
+PASS both lab clients share 172.30.1.2
+PASS the hostel client has its own address
+PASS the mobile client has its own address
+
+== Round trip time and loss (one-way values count twice)
+PASS lab-client: RTT 4.5 ms (expected 4; min 4.1, max 6.9, deviation 0.2)
+PASS lab-client: loss 0% of 1000 round trips (expected 0 +- 0.0)
+PASS mobile-client: RTT 121.7 ms (expected 120; min 84.8, max 160.1, deviation 15.8)
+PASS mobile-client: loss 4.75% of 800 round trips (expected 3.96 +- 2.8)
+PASS hostel-client: RTT 30.7 ms (expected 30; min 30.2, max 34.8, deviation 0.3)
+PASS hostel-client: loss 0.3% of 4000 round trips (expected 0.2 +- 0.3)
+
+== Speed with iperf3
+-- lab-client 100 Mbit/s
+PASS UDP upload 97.03 Mbit/s (link 100)
+PASS UDP download 97.08 Mbit/s (link 100)
+INFO TCP upload 95.50 Mbit/s, 55 packets sent again
+INFO TCP download 95.54 Mbit/s, 57 packets sent again
+-- hostel-client 10 Mbit/s
+PASS UDP upload 9.67 Mbit/s (link 10)
+PASS UDP download 9.71 Mbit/s (link 10)
+INFO TCP upload 9.11 Mbit/s, 6 packets sent again
+INFO TCP download 9.30 Mbit/s, 8 packets sent again
+-- mobile-client 2 Mbit/s
+PASS UDP upload 1.91 Mbit/s (link 2)
+PASS UDP download 1.94 Mbit/s (link 2)
+Traceback (most recent call last):
+  File "/app/labnet/net/probe.py", line 108, in <module>
+    {"rtt": rtt, "speed": speed, "hold": hold, "internet": internet}[sys.argv[1]](*sys.argv[2:])
+  File "/app/labnet/net/probe.py", line 73, in speed
+    end = iperf(*flag)
+          ^^^^^^^^^^^^
+  File "/app/labnet/net/probe.py", line 61, in iperf
+    raise RuntimeError(result["error"])
+RuntimeError: unable to receive control message - port may not be available, the other side may have stopped running, etc.: Connection reset by peer
+
+== Isolation
+PASS network campus is internal
+PASS network lab is internal
+PASS network hostel is internal
+PASS network mobile is internal
+PASS no container publishes a port
+-- control: the same probe in an ordinary container must reach the internet
+     open: 1.1.1.1:443 REACHABLE
+     open: 8.8.8.8:53 REACHABLE
+     open: 192.168.65.254:445 REACHABLE
+     open: ping 1.1.1.1: exit code 0
+     open: DNS for example.com answers 172.66.147.243
+PASS the control has internet, so a failure in the lab means isolation
+-- attacker
+PASS the attacker reaches the exam server
+     routes: 172.30.1.0/24 dev eth0 proto kernel scope link src 172.30.1.66 
+PASS it has no default route
+PASS it may not add a route
+PASS 1.1.1.1:443 not reachable ([Errno 101] Network is unreachable)
+PASS 8.8.8.8:53 not reachable ([Errno 101] Network is unreachable)
+PASS 192.168.65.254:445 not reachable ([Errno 101] Network is unreachable)
+PASS ping 1.1.1.1: exit code 2
+PASS DNS for example.com fails ([Errno -3] Temporary failure in name resolution)
+-- attacker, after we force a default route through each possible exit
+   via 172.30.1.1
+PASS 1.1.1.1:443 not reachable (timed out)
+PASS 8.8.8.8:53 not reachable ([Errno 113] No route to host)
+PASS 192.168.65.254:445 not reachable (timed out)
+PASS ping 1.1.1.1: exit code 1
+PASS DNS for example.com fails ([Errno -3] Temporary failure in name resolution)
+   via 172.30.1.2
+PASS 1.1.1.1:443 not reachable ([Errno 101] Network is unreachable)
+PASS 8.8.8.8:53 not reachable ([Errno 101] Network is unreachable)
+PASS 192.168.65.254:445 not reachable (timed out)
+PASS ping 1.1.1.1: exit code 1
+PASS DNS for example.com fails ([Errno -3] Temporary failure in name resolution)
+   via 172.30.1.10
+PASS 1.1.1.1:443 not reachable ([Errno 101] Network is unreachable)
+PASS 8.8.8.8:53 not reachable ([Errno 101] Network is unreachable)
+PASS 192.168.65.254:445 not reachable (timed out)
+PASS ping 1.1.1.1: exit code 1
+PASS DNS for example.com fails ([Errno -3] Temporary failure in name resolution)
+-- all other containers
+PASS server reaches nothing outside
+PASS nat-router reaches nothing outside
+PASS hostel-router reaches nothing outside
+PASS mobile-router reaches nothing outside
+PASS lab-client reaches nothing outside
+PASS hostel-client reaches nothing outside
+PASS mobile-client reaches nothing outside
+
+== Result: 1 failed, 0 not verified. Saved as evidence/raw/labnet/verify_20261217T044856Z.txt

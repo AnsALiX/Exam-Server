@@ -1,0 +1,187 @@
+# The lab: three groups of clients, each behind its own router, and an attacker.
+#
+# Owner: Member C. Start it with up.sh, not directly: up.sh computes the rates of the links and
+# writes them to .env, which compose reads for every command. README.md has the plan and the
+# settings.
+#
+# SECURITY RULE (CLAUDE.md): every network is internal, and no port is published.
+# tests/test_labnet.py checks this file, and verify.sh checks the running lab.
+
+name: exam-lab
+
+x-container: &container
+  image: exam-server # built by up.sh
+  cpuset: ${LAB_CPUS:-2,3} # all but the server; README.md, "CPUs"
+  pull_policy: never # an image of this name on Docker Hub would not be ours
+  init: true # forwards SIGTERM; "sleep" alone would ignore it
+  volumes: ["..:/app:ro"]
+  ulimits: { nofile: 1048576 }
+
+x-router: &router
+  <<: *container
+  command: ["bash", "labnet/net/router.sh"]
+  cap_add: [NET_ADMIN] # tc and iptables
+  sysctls: { net.ipv4.ip_forward: 1 }
+  healthcheck: &healthcheck
+    test: ["CMD", "test", "-f", "/tmp/ready"]
+    interval: 30s
+    start_period: 30s
+    start_interval: 1s
+
+x-client: &client
+  <<: *container
+  # A source for load: experiments start the load generator with "docker compose exec".
+  command: ["bash", "labnet/net/host.sh", "sleep", "infinity"]
+  cap_add: [NET_ADMIN] # for the route to the server
+  volumes:
+    - ..:/app:ro
+    - ../evidence:/evidence # the load generators' logs and the experiments' captures
+  healthcheck: *healthcheck
+  # The default of 28,232 ports is enough for E1 to E3; E4 changes it.
+
+# macvlan and not the usual bridge: on an internal bridge, Docker drops every packet whose
+# destination is outside that network, so the routers could not forward anything (verify.sh
+# showed it; README.md explains). An internal macvlan network hangs on a dummy interface: it
+# has no way out at all, and the Docker host has no address in it.
+x-network: &network
+  driver: macvlan
+  internal: true
+
+services:
+  server:
+    <<: *container
+    init: false # the server handles SIGTERM itself
+    command:
+      - bash
+      - labnet/net/host.sh
+      - bash
+      - -c
+      # SERVER_ARGS without quotes, so that it can hold several flags.
+      - exec python -m "$$SERVER" --config config/server.example.yaml $$SERVER_ARGS
+    environment:
+      SERVER: ${SERVER:-server_async}
+      SERVER_ARGS: ${SERVER_ARGS:-}
+      ROUTES: 172.30.20.0/24@172.30.1.3 172.30.30.0/24@172.30.1.4
+    cap_add: [NET_ADMIN]
+    sysctls:
+      net.core.somaxconn: ${SOMAXCONN:-4096}
+      net.ipv4.tcp_max_syn_backlog: ${TCP_MAX_SYN_BACKLOG:-4096}
+      net.ipv4.tcp_syncookies: ${TCP_SYNCOOKIES:-1}
+    volumes:
+      - ..:/app:ro
+      - exam-data:/data # a named volume: SQLite and fsync are unreliable on a Windows folder
+      - ../evidence:/evidence # captures and metrics; the zero-loss check reads the logs
+    cpuset: ${SERVER_CPUS:-0,1} # its own cores, so that the clients cannot slow it down
+    stop_grace_period: 45s # more than shutdown_s plus drain_timeout_ms
+    healthcheck:
+      <<: *healthcheck
+      # Not a connection, because that would appear in the logs and metrics.
+      test: ["CMD-SHELL", "ss -Hltn 'sport = :9000' | grep -q ."]
+    networks:
+      campus: { ipv4_address: 172.30.1.10 }
+
+  # Measurement sidecar. It shares the server's network and PID namespaces, so tcpdump,
+  # pidstat and the socket sampler see the server's interface and the server process (PID 1
+  # in the shared namespace) — but it is pinned to the lab CPUs (x-container), so none of
+  # this measurement spends the server's CPUs. network_mode and pid are *container*
+  # namespaces (service:server), which stay on the lab's internal networks; they are not the
+  # host network. verify.sh checks the CPUs; test_labnet.py checks that this is the only
+  # network_mode and that it points at the server.
+  server-probe:
+    <<: *container
+    network_mode: "service:server"
+    pid: "service:server"
+    cap_add: [NET_ADMIN, NET_RAW] # tcpdump on the server's interface
+    command: ["sleep", "infinity"]
+    depends_on:
+      server:
+        condition: service_healthy
+    volumes:
+      - ..:/app:ro
+      - ../evidence:/evidence # it writes the server's captures
+
+  nat-router:
+    <<: *router
+    environment:
+      INSIDE: 172.30.10.2
+      OUTSIDE: 172.30.1.2
+      NAT: "yes"
+      RATE: ${LAB_RATE:-200mbit} # the defaults here equal those of up.sh
+      DELAY: ${LAB_DELAY:-2ms}
+      LOSS: ${LAB_LOSS:-0%}
+      LIMIT: ${LAB_LIMIT:-1000}
+    networks:
+      lab: { ipv4_address: 172.30.10.2 }
+      campus: { ipv4_address: 172.30.1.2 }
+
+  hostel-router:
+    <<: *router
+    environment:
+      INSIDE: 172.30.20.2
+      OUTSIDE: 172.30.1.3
+      RATE: ${HOSTEL_RATE:-10mbit}
+      DELAY: ${HOSTEL_DELAY:-15ms}
+      LOSS: ${HOSTEL_LOSS:-0.1%}
+      LIMIT: ${HOSTEL_LIMIT:-500}
+    networks:
+      hostel: { ipv4_address: 172.30.20.2 }
+      campus: { ipv4_address: 172.30.1.3 }
+
+  mobile-router:
+    <<: *router
+    environment:
+      INSIDE: 172.30.30.2
+      OUTSIDE: 172.30.1.4
+      RATE: ${MOBILE_RATE:-2mbit}
+      DELAY: ${MOBILE_DELAY:-60ms 20ms} # the second value is the jitter
+      LOSS: ${MOBILE_LOSS:-2%}
+      LIMIT: ${MOBILE_LIMIT:-300}
+    networks:
+      mobile: { ipv4_address: 172.30.30.2 }
+      campus: { ipv4_address: 172.30.1.4 }
+
+  lab-client:
+    <<: *client
+    environment: { ROUTES: 172.30.1.0/24@172.30.10.2 }
+    scale: ${LAB_CLIENTS:-2} # two, so that verify.sh can show that they share one address
+    networks: [lab]
+
+  hostel-client:
+    <<: *client
+    environment: { ROUTES: 172.30.1.0/24@172.30.20.2 }
+    scale: ${HOSTEL_CLIENTS:-1}
+    networks: [hostel]
+
+  mobile-client:
+    <<: *client
+    environment: { ROUTES: 172.30.1.0/24@172.30.30.2 }
+    scale: ${MOBILE_CLIENTS:-1}
+    networks: [mobile]
+
+  attacker:
+    <<: *container
+    command: ["sleep", "infinity"]
+    # Raw packets for hping3, and nothing else. Without NET_ADMIN it cannot change its routes.
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      campus: { ipv4_address: 172.30.1.66 }
+
+networks:
+  # Clients get addresses from ip_range, so they never take that of a router.
+  campus:
+    <<: *network
+    ipam: { config: [{ subnet: 172.30.1.0/24, ip_range: 172.30.1.128/25 }] }
+  lab:
+    <<: *network
+    ipam: { config: [{ subnet: 172.30.10.0/24, ip_range: 172.30.10.128/25 }] }
+  hostel:
+    <<: *network
+    ipam: { config: [{ subnet: 172.30.20.0/24, ip_range: 172.30.20.128/25 }] }
+  mobile:
+    <<: *network
+    ipam: { config: [{ subnet: 172.30.30.0/24, ip_range: 172.30.30.128/25 }] }
+
+volumes:
+  exam-data:

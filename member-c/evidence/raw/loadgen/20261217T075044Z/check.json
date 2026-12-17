@@ -1,0 +1,11 @@
+{
+  "verdict": "PASS",
+  "acknowledged": 4748,
+  "in_database": 4748,
+  "students": 50,
+  "missing": [],
+  "different_content": [],
+  "submit_not_recorded": [],
+  "answer_not_latest": [],
+  "sessions_not_in_database": []
+}

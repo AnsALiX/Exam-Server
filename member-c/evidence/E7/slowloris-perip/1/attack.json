@@ -1,0 +1,10 @@
+{
+  "mode": "slowloris",
+  "target": "172.30.1.10",
+  "port": 9000,
+  "duration_s": 8.0,
+  "connections_requested": 100,
+  "connections_held": 100,
+  "started": "2026-12-17T08:49:09Z",
+  "ended": "2026-12-17T08:49:19Z"
+}

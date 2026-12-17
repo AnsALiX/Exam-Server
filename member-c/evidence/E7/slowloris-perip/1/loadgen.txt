@@ -1,0 +1,5 @@
+lab-1: 8 students, 384 saves and 7 submits acknowledged, 1 reconnects, 0 lost; CPU busy in 0 of 28 samples: VALID
+lab-2: 7 students, 344 saves and 6 submits acknowledged, 0 reconnects, 0 lost; CPU busy in 0 of 29 samples: VALID
+hostel-1: 9 students, 417 saves and 9 submits acknowledged, 1 reconnects, 0 lost; CPU busy in 0 of 29 samples: VALID
+mobile-1: 6 students, 224 saves and 5 submits acknowledged, 0 reconnects, 0 lost; CPU busy in 0 of 30 samples: VALID
+zero-loss check: PASS: 1396 of 1396 acknowledged requests of 30 students are in the database; 0 with other content, 0 submits not recorded, 0 answers not the latest

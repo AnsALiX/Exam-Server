@@ -1,0 +1,244 @@
+{
+  "processes": [
+    {
+      "name": "hostel-1",
+      "group": "hostel",
+      "students": 15,
+      "verdict": "VALID",
+      "cpu": {
+        "cpus": [
+          2,
+          3
+        ],
+        "samples": 59,
+        "busy_samples": 0,
+        "busy_share": 0.0,
+        "highest": {
+          "process": 0.091,
+          "cpuset": 0.237,
+          "lag_ms": 2.3
+        },
+        "valid": true
+      }
+    },
+    {
+      "name": "lab-1",
+      "group": "lab",
+      "students": 13,
+      "verdict": "VALID",
+      "cpu": {
+        "cpus": [
+          2,
+          3
+        ],
+        "samples": 57,
+        "busy_samples": 0,
+        "busy_share": 0.0,
+        "highest": {
+          "process": 0.084,
+          "cpuset": 0.333,
+          "lag_ms": 2.1
+        },
+        "valid": true
+      }
+    },
+    {
+      "name": "lab-2",
+      "group": "lab",
+      "students": 12,
+      "verdict": "VALID",
+      "cpu": {
+        "cpus": [
+          2,
+          3
+        ],
+        "samples": 59,
+        "busy_samples": 0,
+        "busy_share": 0.0,
+        "highest": {
+          "process": 0.074,
+          "cpuset": 0.342,
+          "lag_ms": 2.1
+        },
+        "valid": true
+      }
+    },
+    {
+      "name": "mobile-1",
+      "group": "mobile",
+      "students": 10,
+      "verdict": "VALID",
+      "cpu": {
+        "cpus": [
+          2,
+          3
+        ],
+        "samples": 59,
+        "busy_samples": 0,
+        "busy_share": 0.0,
+        "highest": {
+          "process": 0.048,
+          "cpuset": 0.253,
+          "lag_ms": 2.2
+        },
+        "valid": true
+      }
+    }
+  ],
+  "students": 50,
+  "verdict": "VALID",
+  "zero_loss": "PASS",
+  "totals": {
+    "connects": 52,
+    "disconnects": 2,
+    "logins": 50,
+    "papers": 50,
+    "reconnects": 2,
+    "replies.GET_PAPER": 50,
+    "replies.HEARTBEAT": 7787,
+    "replies.LOGIN": 50,
+    "replies.RESUME": 2,
+    "replies.SAVE": 4702,
+    "replies.SUBMIT": 46,
+    "saves_acked": 4702,
+    "submits_acked": 46,
+    "unacked_at_end": 0
+  },
+  "setup_ms": {
+    "hostel": {
+      "count": 15,
+      "p50": 31.3,
+      "p95": 63.39,
+      "p99": 63.39,
+      "max": 63.39
+    },
+    "lab": {
+      "count": 27,
+      "p50": 5.06,
+      "p95": 7.97,
+      "p99": 10.51,
+      "max": 10.51
+    },
+    "mobile": {
+      "count": 10,
+      "p50": 124.87,
+      "p95": 260.18,
+      "p99": 260.18,
+      "max": 260.18
+    }
+  },
+  "latency_ms": {
+    "hostel GET_PAPER": {
+      "count": 15,
+      "p50": 63.18,
+      "p95": 66.61,
+      "p99": 66.61,
+      "max": 66.61
+    },
+    "hostel HEARTBEAT": {
+      "count": 2416,
+      "p50": 31.24,
+      "p95": 32.57,
+      "p99": 34.02,
+      "max": 277.11
+    },
+    "hostel LOGIN": {
+      "count": 15,
+      "p50": 39.05,
+      "p95": 50.14,
+      "p99": 50.14,
+      "max": 50.14
+    },
+    "hostel SAVE": {
+      "count": 1434,
+      "p50": 34.8,
+      "p95": 42.52,
+      "p99": 49.84,
+      "max": 275.57
+    },
+    "hostel SUBMIT": {
+      "count": 13,
+      "p50": 35.42,
+      "p95": 36.85,
+      "p99": 36.85,
+      "max": 36.85
+    },
+    "lab GET_PAPER": {
+      "count": 25,
+      "p50": 10.2,
+      "p95": 10.93,
+      "p99": 11.91,
+      "max": 11.91
+    },
+    "lab HEARTBEAT": {
+      "count": 3889,
+      "p50": 5.19,
+      "p95": 6.74,
+      "p99": 8.25,
+      "max": 12.7
+    },
+    "lab LOGIN": {
+      "count": 25,
+      "p50": 12.95,
+      "p95": 22.6,
+      "p99": 22.95,
+      "max": 22.95
+    },
+    "lab RESUME": {
+      "count": 2,
+      "p50": 6.12,
+      "p95": 8.89,
+      "p99": 8.89,
+      "max": 8.89
+    },
+    "lab SAVE": {
+      "count": 2528,
+      "p50": 8.85,
+      "p95": 17.07,
+      "p99": 23.91,
+      "max": 75.15
+    },
+    "lab SUBMIT": {
+      "count": 23,
+      "p50": 8.03,
+      "p95": 13.73,
+      "p99": 17.21,
+      "max": 17.21
+    },
+    "mobile GET_PAPER": {
+      "count": 10,
+      "p50": 297.8,
+      "p95": 708.92,
+      "p99": 708.92,
+      "max": 708.92
+    },
+    "mobile HEARTBEAT": {
+      "count": 1482,
+      "p50": 128.75,
+      "p95": 154.0,
+      "p99": 499.79,
+      "max": 853.27
+    },
+    "mobile LOGIN": {
+      "count": 10,
+      "p50": 141.57,
+      "p95": 610.68,
+      "p99": 610.68,
+      "max": 610.68
+    },
+    "mobile SAVE": {
+      "count": 740,
+      "p50": 139.02,
+      "p95": 472.82,
+      "p99": 506.02,
+      "max": 584.74
+    },
+    "mobile SUBMIT": {
+      "count": 10,
+      "p50": 130.53,
+      "p95": 479.3,
+      "p99": 479.3,
+      "max": 479.3
+    }
+  }
+}

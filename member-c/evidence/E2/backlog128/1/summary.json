@@ -1,0 +1,373 @@
+{
+  "experiment": "E2",
+  "directed_by": "C",
+  "config": "backlog128",
+  "seed": 1,
+  "status": "complete",
+  "verdict": "VALID",
+  "zero_loss": "PASS",
+  "date": "2026-12-17T08:15:34Z",
+  "commit": "c0e8e8f896d088d6a058285b08226e21d32aa14e (with uncommitted changes)",
+  "command": "C:\\Semster 4\\Computer Network\\assignment-3\\experiments\\harness.py E2 --quick --config backlog128",
+  "settings": {
+    "server": "server_async",
+    "students": {
+      "lab": 15,
+      "hostel": 9,
+      "mobile": 6
+    },
+    "time_scale": 60.0,
+    "compressed": true,
+    "exam_s": 1800.0,
+    "loadgen": [
+      "arrival.spread_s=5"
+    ],
+    "server_args": [
+      "--server.backlog",
+      "128"
+    ],
+    "lab_env": {
+      "SOMAXCONN": "128",
+      "TCP_MAX_SYN_BACKLOG": "128"
+    },
+    "e8": false,
+    "crash_at": null
+  },
+  "actions": [],
+  "clients": {
+    "save_ms": {
+      "count": 1370,
+      "p50": 13.33,
+      "p95": 143.21,
+      "p99": 157.74,
+      "max": 634.65
+    },
+    "save_ms_by_group": {
+      "hostel": {
+        "count": 416,
+        "p50": 34.07,
+        "p95": 39.25,
+        "p99": 41.12,
+        "max": 46.17
+      },
+      "lab": {
+        "count": 731,
+        "p50": 7.66,
+        "p95": 13.95,
+        "p99": 15.88,
+        "max": 18.81
+      },
+      "mobile": {
+        "count": 223,
+        "p50": 134.87,
+        "p95": 160.08,
+        "p99": 490.41,
+        "max": 634.65
+      }
+    },
+    "setup_ms": {
+      "count": 32,
+      "p50": 10.54,
+      "p95": 146.72,
+      "p99": 269.21,
+      "max": 269.21
+    },
+    "jain_save_latency": 0.41103449580744134,
+    "jain_save_latency_by_group": {
+      "hostel": 0.9999370024794104,
+      "lab": 0.9983469025694774,
+      "mobile": 0.9966353887628031
+    },
+    "jain_saves_acked": 0.9843192783721418,
+    "error_rate": 0.0,
+    "timeout_rate": 0.0
+  },
+  "latency_ms": {
+    "hostel GET_PAPER": {
+      "count": 9,
+      "p50": 63.58,
+      "p95": 295.47,
+      "p99": 295.47,
+      "max": 295.47
+    },
+    "hostel HEARTBEAT": {
+      "count": 689,
+      "p50": 31.03,
+      "p95": 32.34,
+      "p99": 33.94,
+      "max": 273.44
+    },
+    "hostel LOGIN": {
+      "count": 9,
+      "p50": 41.12,
+      "p95": 50.08,
+      "p99": 50.08,
+      "max": 50.08
+    },
+    "hostel RESUME": {
+      "count": 1,
+      "p50": 32.11,
+      "p95": 32.11,
+      "p99": 32.11,
+      "max": 32.11
+    },
+    "hostel SAVE": {
+      "count": 416,
+      "p50": 34.07,
+      "p95": 39.25,
+      "p99": 41.12,
+      "max": 46.17
+    },
+    "hostel SUBMIT": {
+      "count": 9,
+      "p50": 34.01,
+      "p95": 36.62,
+      "p99": 36.62,
+      "max": 36.62
+    },
+    "lab GET_PAPER": {
+      "count": 15,
+      "p50": 9.27,
+      "p95": 12.31,
+      "p99": 12.31,
+      "max": 12.31
+    },
+    "lab HEARTBEAT": {
+      "count": 1116,
+      "p50": 4.94,
+      "p95": 6.18,
+      "p99": 6.74,
+      "max": 8.49
+    },
+    "lab LOGIN": {
+      "count": 15,
+      "p50": 10.73,
+      "p95": 28.02,
+      "p99": 28.02,
+      "max": 28.02
+    },
+    "lab RESUME": {
+      "count": 1,
+      "p50": 5.6,
+      "p95": 5.6,
+      "p99": 5.6,
+      "max": 5.6
+    },
+    "lab SAVE": {
+      "count": 731,
+      "p50": 7.66,
+      "p95": 13.95,
+      "p99": 15.88,
+      "max": 18.81
+    },
+    "lab SUBMIT": {
+      "count": 13,
+      "p50": 6.81,
+      "p95": 15.38,
+      "p99": 15.38,
+      "max": 15.38
+    },
+    "mobile GET_PAPER": {
+      "count": 6,
+      "p50": 286.39,
+      "p95": 348.2,
+      "p99": 348.2,
+      "max": 348.2
+    },
+    "mobile HEARTBEAT": {
+      "count": 445,
+      "p50": 125.51,
+      "p95": 154.92,
+      "p99": 485.05,
+      "max": 673.9
+    },
+    "mobile LOGIN": {
+      "count": 6,
+      "p50": 134.32,
+      "p95": 166.55,
+      "p99": 166.55,
+      "max": 166.55
+    },
+    "mobile SAVE": {
+      "count": 223,
+      "p50": 134.87,
+      "p95": 160.08,
+      "p99": 490.41,
+      "max": 634.65
+    },
+    "mobile SUBMIT": {
+      "count": 5,
+      "p50": 129.84,
+      "p95": 160.01,
+      "p99": 160.01,
+      "max": 160.01
+    }
+  },
+  "totals": {
+    "connects": 32,
+    "disconnects": 2,
+    "logins": 30,
+    "papers": 30,
+    "reconnects": 2,
+    "replies.GET_PAPER": 30,
+    "replies.HEARTBEAT": 2250,
+    "replies.LOGIN": 30,
+    "replies.RESUME": 2,
+    "replies.SAVE": 1370,
+    "replies.SUBMIT": 27,
+    "saves_acked": 1370,
+    "submits_acked": 27,
+    "unacked_at_end": 0
+  },
+  "cpu_guard": [
+    {
+      "name": "hostel-1",
+      "cpus": [
+        2,
+        3
+      ],
+      "samples": 29,
+      "busy_samples": 0,
+      "busy_share": 0.0,
+      "highest": {
+        "process": 0.036,
+        "cpuset": 0.161,
+        "lag_ms": 2.3
+      },
+      "valid": true
+    },
+    {
+      "name": "lab-1",
+      "cpus": [
+        2,
+        3
+      ],
+      "samples": 27,
+      "busy_samples": 0,
+      "busy_share": 0.0,
+      "highest": {
+        "process": 0.033,
+        "cpuset": 0.183,
+        "lag_ms": 2.0
+      },
+      "valid": true
+    },
+    {
+      "name": "lab-2",
+      "cpus": [
+        2,
+        3
+      ],
+      "samples": 30,
+      "busy_samples": 0,
+      "busy_share": 0.0,
+      "highest": {
+        "process": 0.03,
+        "cpuset": 0.169,
+        "lag_ms": 1.9
+      },
+      "valid": true
+    },
+    {
+      "name": "mobile-1",
+      "cpus": [
+        2,
+        3
+      ],
+      "samples": 30,
+      "busy_samples": 0,
+      "busy_share": 0.0,
+      "highest": {
+        "process": 0.023,
+        "cpuset": 0.173,
+        "lag_ms": 2.5
+      },
+      "valid": true
+    }
+  ],
+  "counters": {
+    "hostel-1": {
+      "TcpExtListenOverflows": 0,
+      "TcpExtListenDrops": 0,
+      "TcpExtTCPSynRetrans": 0,
+      "TcpExtTCPTimeouts": 0,
+      "TcpExtSyncookiesSent": 0,
+      "TcpExtSyncookiesRecv": 0,
+      "TcpExtSyncookiesFailed": 0,
+      "TcpRetransSegs": 4,
+      "TcpActiveOpens": 10,
+      "TcpPassiveOpens": 0,
+      "TcpEstabResets": 1
+    },
+    "lab-1": {
+      "TcpExtListenOverflows": 0,
+      "TcpExtListenDrops": 0,
+      "TcpExtTCPSynRetrans": 0,
+      "TcpExtTCPTimeouts": 0,
+      "TcpExtSyncookiesSent": 0,
+      "TcpExtSyncookiesRecv": 0,
+      "TcpExtSyncookiesFailed": 0,
+      "TcpRetransSegs": 0,
+      "TcpActiveOpens": 9,
+      "TcpPassiveOpens": 0,
+      "TcpEstabResets": 1
+    },
+    "lab-2": {
+      "TcpExtListenOverflows": 0,
+      "TcpExtListenDrops": 0,
+      "TcpExtTCPSynRetrans": 0,
+      "TcpExtTCPTimeouts": 0,
+      "TcpExtSyncookiesSent": 0,
+      "TcpExtSyncookiesRecv": 0,
+      "TcpExtSyncookiesFailed": 0,
+      "TcpRetransSegs": 0,
+      "TcpActiveOpens": 7,
+      "TcpPassiveOpens": 0,
+      "TcpEstabResets": 0
+    },
+    "mobile-1": {
+      "TcpExtListenOverflows": 0,
+      "TcpExtListenDrops": 0,
+      "TcpExtTCPSynRetrans": 0,
+      "TcpExtTCPTimeouts": 0,
+      "TcpExtSyncookiesSent": 0,
+      "TcpExtSyncookiesRecv": 0,
+      "TcpExtSyncookiesFailed": 0,
+      "TcpRetransSegs": 22,
+      "TcpActiveOpens": 6,
+      "TcpPassiveOpens": 0,
+      "TcpEstabResets": 0
+    },
+    "server": {
+      "TcpExtListenOverflows": 0,
+      "TcpExtListenDrops": 0,
+      "TcpExtTCPSynRetrans": 0,
+      "TcpExtTCPTimeouts": 0,
+      "TcpExtSyncookiesSent": 0,
+      "TcpExtSyncookiesRecv": 0,
+      "TcpExtSyncookiesFailed": 0,
+      "TcpRetransSegs": 11,
+      "TcpActiveOpens": 0,
+      "TcpPassiveOpens": 32,
+      "TcpEstabResets": 2
+    }
+  },
+  "socket_states_max": {
+    "server": {
+      "ESTAB": 30,
+      "LAST-ACK": 1,
+      "LISTEN": 2,
+      "SYN-RECV": 1
+    },
+    "clients": {
+      "ESTAB": 30,
+      "FIN-WAIT-1": 1,
+      "LISTEN": 4,
+      "SYN-SENT": 1,
+      "TIME-WAIT": 30
+    }
+  },
+  "acknowledged": 1397,
+  "attempt": 1,
+  "bytes": 690005
+}

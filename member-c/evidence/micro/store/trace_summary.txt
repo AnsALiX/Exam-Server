@@ -1,0 +1,2 @@
+synchronous=FULL: 100 flushes during 100 saves
+synchronous=NORMAL: 0 flushes during 100 saves

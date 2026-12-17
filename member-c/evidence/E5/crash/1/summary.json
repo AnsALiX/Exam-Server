@@ -1,0 +1,385 @@
+{
+  "experiment": "E5",
+  "directed_by": "A",
+  "config": "crash",
+  "seed": 1,
+  "status": "complete",
+  "verdict": "VALID",
+  "zero_loss": "PASS",
+  "date": "2026-12-17T09:10:42Z",
+  "commit": "446d01587ee13bebc2baae1a2a3bae5f283cd0d4 (with uncommitted changes)",
+  "command": "C:\\Semster 4\\Computer Network\\assignment-3\\experiments\\harness.py E5 --quick --config crash",
+  "settings": {
+    "server": "server_async",
+    "students": {
+      "lab": 15,
+      "hostel": 9,
+      "mobile": 6
+    },
+    "time_scale": 60.0,
+    "compressed": true,
+    "exam_s": 1800.0,
+    "loadgen": [
+      "arrival.spread_s=5"
+    ],
+    "server_args": [],
+    "lab_env": {},
+    "e8": false,
+    "crash_at": 0.5
+  },
+  "actions": [
+    {
+      "t": 1797498607.7134328,
+      "event": "SIGKILL"
+    },
+    {
+      "t": 1797498610.668227,
+      "event": "restarted"
+    }
+  ],
+  "clients": {
+    "save_ms": {
+      "count": 1255,
+      "p50": 14.68,
+      "p95": 142.12,
+      "p99": 156.82,
+      "max": 496.95
+    },
+    "save_ms_by_group": {
+      "hostel": {
+        "count": 384,
+        "p50": 35.12,
+        "p95": 41.56,
+        "p99": 44.86,
+        "max": 270.8
+      },
+      "lab": {
+        "count": 666,
+        "p50": 9.02,
+        "p95": 15.17,
+        "p99": 19.44,
+        "max": 24.14
+      },
+      "mobile": {
+        "count": 205,
+        "p50": 135.62,
+        "p95": 156.88,
+        "p99": 481.53,
+        "max": 496.95
+      }
+    },
+    "setup_ms": {
+      "count": 62,
+      "p50": 30.5,
+      "p95": 216.71,
+      "p99": 2148.77,
+      "max": 2148.77
+    },
+    "jain_save_latency": 0.4347652724417964,
+    "jain_save_latency_by_group": {
+      "hostel": 0.9974111520829444,
+      "lab": 0.9985344311690296,
+      "mobile": 0.9976312712190948
+    },
+    "jain_saves_acked": 0.982517700633168,
+    "error_rate": 0.0,
+    "timeout_rate": 0.008857395925597875
+  },
+  "latency_ms": {
+    "hostel GET_PAPER": {
+      "count": 9,
+      "p50": 63.03,
+      "p95": 294.93,
+      "p99": 294.93,
+      "max": 294.93
+    },
+    "hostel HEARTBEAT": {
+      "count": 625,
+      "p50": 31.31,
+      "p95": 32.32,
+      "p99": 33.37,
+      "max": 527.74
+    },
+    "hostel LOGIN": {
+      "count": 9,
+      "p50": 38.3,
+      "p95": 45.58,
+      "p99": 45.58,
+      "max": 45.58
+    },
+    "hostel RESUME": {
+      "count": 10,
+      "p50": 32.54,
+      "p95": 37.04,
+      "p99": 37.04,
+      "max": 37.04
+    },
+    "hostel SAVE": {
+      "count": 384,
+      "p50": 35.12,
+      "p95": 41.56,
+      "p99": 44.86,
+      "max": 270.8
+    },
+    "hostel SUBMIT": {
+      "count": 9,
+      "p50": 35.76,
+      "p95": 41.85,
+      "p99": 41.85,
+      "max": 41.85
+    },
+    "lab GET_PAPER": {
+      "count": 15,
+      "p50": 11.2,
+      "p95": 13.05,
+      "p99": 13.05,
+      "max": 13.05
+    },
+    "lab HEARTBEAT": {
+      "count": 992,
+      "p50": 5.24,
+      "p95": 6.27,
+      "p99": 7.18,
+      "max": 10.3
+    },
+    "lab LOGIN": {
+      "count": 15,
+      "p50": 16.16,
+      "p95": 26.54,
+      "p99": 26.54,
+      "max": 26.54
+    },
+    "lab RESUME": {
+      "count": 16,
+      "p50": 6.94,
+      "p95": 12.12,
+      "p99": 12.12,
+      "max": 12.12
+    },
+    "lab SAVE": {
+      "count": 666,
+      "p50": 9.02,
+      "p95": 15.17,
+      "p99": 19.44,
+      "max": 24.14
+    },
+    "lab SUBMIT": {
+      "count": 13,
+      "p50": 8.38,
+      "p95": 12.41,
+      "p99": 12.41,
+      "max": 12.41
+    },
+    "mobile GET_PAPER": {
+      "count": 6,
+      "p50": 276.46,
+      "p95": 293.3,
+      "p99": 293.3,
+      "max": 293.3
+    },
+    "mobile HEARTBEAT": {
+      "count": 396,
+      "p50": 126.7,
+      "p95": 157.05,
+      "p99": 497.87,
+      "max": 831.72
+    },
+    "mobile LOGIN": {
+      "count": 6,
+      "p50": 132.79,
+      "p95": 774.65,
+      "p99": 774.65,
+      "max": 774.65
+    },
+    "mobile RESUME": {
+      "count": 6,
+      "p50": 136.46,
+      "p95": 155.54,
+      "p99": 155.54,
+      "max": 155.54
+    },
+    "mobile SAVE": {
+      "count": 205,
+      "p50": 135.62,
+      "p95": 156.88,
+      "p99": 481.53,
+      "max": 496.95
+    },
+    "mobile SUBMIT": {
+      "count": 5,
+      "p50": 118.66,
+      "p95": 130.31,
+      "p99": 130.31,
+      "max": 130.31
+    }
+  },
+  "totals": {
+    "connects": 62,
+    "connects_failed": 21,
+    "disconnects": 2,
+    "logins": 30,
+    "net_errors": 30,
+    "papers": 30,
+    "reconnects": 32,
+    "replies.GET_PAPER": 30,
+    "replies.HEARTBEAT": 2013,
+    "replies.LOGIN": 30,
+    "replies.RESUME": 32,
+    "replies.SAVE": 1255,
+    "replies.SUBMIT": 27,
+    "saves_acked": 1255,
+    "submits_acked": 27,
+    "unacked_at_end": 0
+  },
+  "cpu_guard": [
+    {
+      "name": "hostel-1",
+      "cpus": [
+        2,
+        3
+      ],
+      "samples": 30,
+      "busy_samples": 0,
+      "busy_share": 0.0,
+      "highest": {
+        "process": 0.051,
+        "cpuset": 0.306,
+        "lag_ms": 2.3
+      },
+      "valid": true
+    },
+    {
+      "name": "lab-1",
+      "cpus": [
+        2,
+        3
+      ],
+      "samples": 28,
+      "busy_samples": 0,
+      "busy_share": 0.0,
+      "highest": {
+        "process": 0.045,
+        "cpuset": 0.431,
+        "lag_ms": 2.2
+      },
+      "valid": true
+    },
+    {
+      "name": "lab-2",
+      "cpus": [
+        2,
+        3
+      ],
+      "samples": 29,
+      "busy_samples": 0,
+      "busy_share": 0.0,
+      "highest": {
+        "process": 0.041,
+        "cpuset": 0.465,
+        "lag_ms": 2.1
+      },
+      "valid": true
+    },
+    {
+      "name": "mobile-1",
+      "cpus": [
+        2,
+        3
+      ],
+      "samples": 30,
+      "busy_samples": 0,
+      "busy_share": 0.0,
+      "highest": {
+        "process": 0.026,
+        "cpuset": 0.255,
+        "lag_ms": 2.5
+      },
+      "valid": true
+    }
+  ],
+  "counters": {
+    "hostel-1": {
+      "TcpExtListenOverflows": 0,
+      "TcpExtListenDrops": 0,
+      "TcpExtTCPSynRetrans": 3,
+      "TcpExtTCPTimeouts": 17,
+      "TcpExtSyncookiesSent": 0,
+      "TcpExtSyncookiesRecv": 0,
+      "TcpExtSyncookiesFailed": 0,
+      "TcpRetransSegs": 28,
+      "TcpActiveOpens": 25,
+      "TcpPassiveOpens": 0,
+      "TcpEstabResets": 1
+    },
+    "lab-1": {
+      "TcpExtListenOverflows": 0,
+      "TcpExtListenDrops": 0,
+      "TcpExtTCPSynRetrans": 1,
+      "TcpExtTCPTimeouts": 9,
+      "TcpExtSyncookiesSent": 0,
+      "TcpExtSyncookiesRecv": 0,
+      "TcpExtSyncookiesFailed": 0,
+      "TcpRetransSegs": 13,
+      "TcpActiveOpens": 24,
+      "TcpPassiveOpens": 0,
+      "TcpEstabResets": 2
+    },
+    "lab-2": {
+      "TcpExtListenOverflows": 0,
+      "TcpExtListenDrops": 0,
+      "TcpExtTCPSynRetrans": 2,
+      "TcpExtTCPTimeouts": 10,
+      "TcpExtSyncookiesSent": 0,
+      "TcpExtSyncookiesRecv": 0,
+      "TcpExtSyncookiesFailed": 0,
+      "TcpRetransSegs": 14,
+      "TcpActiveOpens": 20,
+      "TcpPassiveOpens": 0,
+      "TcpEstabResets": 0
+    },
+    "mobile-1": {
+      "TcpExtListenOverflows": 0,
+      "TcpExtListenDrops": 0,
+      "TcpExtTCPSynRetrans": 2,
+      "TcpExtTCPTimeouts": 8,
+      "TcpExtSyncookiesSent": 0,
+      "TcpExtSyncookiesRecv": 0,
+      "TcpExtSyncookiesFailed": 0,
+      "TcpRetransSegs": 30,
+      "TcpActiveOpens": 14,
+      "TcpPassiveOpens": 0,
+      "TcpEstabResets": 0
+    },
+    "server": {
+      "TcpExtListenOverflows": 0,
+      "TcpExtListenDrops": 0,
+      "TcpExtTCPSynRetrans": 1,
+      "TcpExtTCPTimeouts": 2,
+      "TcpExtSyncookiesSent": 0,
+      "TcpExtSyncookiesRecv": 0,
+      "TcpExtSyncookiesFailed": 0,
+      "TcpRetransSegs": 17,
+      "TcpActiveOpens": 0,
+      "TcpPassiveOpens": 62,
+      "TcpEstabResets": 2
+    }
+  },
+  "socket_states_max": {
+    "server": {
+      "ESTAB": 30,
+      "LISTEN": 2,
+      "SYN-RECV": 1
+    },
+    "clients": {
+      "CLOSE-WAIT": 4,
+      "ESTAB": 30,
+      "LAST-ACK": 14,
+      "LISTEN": 4,
+      "SYN-SENT": 5,
+      "TIME-WAIT": 30
+    }
+  },
+  "acknowledged": 1282,
+  "attempt": 1,
+  "bytes": 618662
+}

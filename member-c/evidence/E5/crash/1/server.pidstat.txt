@@ -1,0 +1,64 @@
+Linux 6.18.58.1-microsoft-standard-WSL2 (7aa7e37ec802) 	12/17/26 	_x86_64_	(4 CPU)
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:47        0         1    0.00    0.00    0.00    0.00    0.00     0      0.00      0.00  261180   32828   0.54      1.00      0.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:48        0         1    1.00    0.00    0.00    0.00    1.00     0      0.00      0.00  261180   32828   0.54      1.00      0.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:49        0         1    0.00    0.00    0.00    0.00    0.00     0      1.00      0.00  261180   32828   0.54      1.00      0.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:50        0         1    0.00    0.00    0.00    0.00    0.00     0      0.00      0.00  261180   32828   0.54      1.00      0.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:51        0         1    0.00    0.00    0.00    0.00    0.00     0      0.00      0.00  261180   32828   0.54      1.00      0.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:52        0         1    0.00    0.00    0.00    0.00    0.00     0      1.00      0.00  261180   32828   0.54      1.00      0.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:53        0         1    4.00    1.00    0.00    0.00    5.00     0     60.00      0.00  334928   33084   0.54     35.00      0.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:54        0         1    5.00    3.00    0.00    0.00    8.00     1     23.00      0.00  408676   33084   0.54     82.00      7.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:55        0         1    9.00    3.00    0.00    0.00   12.00     1      1.00      0.00  408676   33084   0.54    117.00      1.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:56        0         1   11.00    2.00    0.00    0.00   13.00     1     18.00      0.00  482424   33212   0.55    143.00     14.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:57        0         1   12.00    4.00    0.00    1.00   16.00     0     34.00      0.00  556172   33340   0.55    187.00     20.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:58        0         1    8.00    7.00    0.00    0.00   15.00     1      1.00      0.00  556172   33340   0.55    196.00     11.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:09:59        0         1   10.00    5.00    0.00    1.00   15.00     1      5.00      0.00  556172   33468   0.55    193.00     13.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:10:00        0         1   15.00    5.00    0.00    0.00   20.00     0      4.00      0.00  556172   33468   0.55    209.00     20.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:10:01        0         1   11.00    4.00    0.00    1.00   15.00     1      0.00      0.00  556172   33468   0.55    200.00      7.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:10:02        0         1    9.00    6.00    0.00    0.00   15.00     1      0.00      0.00  556172   33468   0.55    213.00     11.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:10:03        0         1   10.00    3.00    0.00    1.00   13.00     1      0.00      0.00  556172   33468   0.55    196.00     18.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:10:04        0         1   10.00    5.00    0.00    0.00   15.00     0      5.00      0.00  556172   33468   0.55    203.00     21.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:10:05        0         1   14.00    3.00    0.00    1.00   17.00     0      0.00      0.00  556172   33468   0.55    214.00     24.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:10:06        0         1   10.00    4.00    0.00    0.00   14.00     1      1.00      0.00  556172   33468   0.55    208.00     21.00  python
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   cswch/s nvcswch/s  Command
+09:10:07        0         1   12.00    3.00    0.00    1.00   15.00     1      2.00      0.00  556172   33468   0.55    198.00      7.00  python

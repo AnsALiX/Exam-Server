@@ -1,0 +1,57 @@
+# Settings of the load generator, with their default values (loadgen/config.py).
+#
+#   python -m loadgen --config loadgen/config.example.yaml --students 1-25
+#
+# Any setting can be overridden: --set connection.mode=per_request
+# Exam seconds are divided by time_scale; real seconds are not (config.py explains why).
+
+target:
+  host: 172.30.1.10 # the server in labnet/
+  port: 9000
+credentials: data/credentials.csv # from scripts/gen_credentials.py; invented students only
+seed: 1 # the same seed gives the same roles, answers and timing
+time_scale: 1.0 # 60: one exam minute per real second
+
+arrival:
+  spread_s: 60.0 # real seconds; E2 uses 10 and 60
+
+behaviour: # exam seconds
+  save_interval_s: 30.0
+  save_jitter_s: 5.0
+  heartbeat_s: 15.0 # only when nothing else was sent
+  answer_min_chars: 50
+  answer_max_chars: 500
+
+connection:
+  mode: persistent # or per_request (E4)
+  connect_timeout_s: 10.0
+  reply_timeout_s: 10.0 # without a byte of the reply
+  tcp_nodelay: true # E3 compares both
+  source_ips: [] # bind to these in turn; empty: the container's own address
+
+retry: # docs/PROTOCOL.md, section 13; real seconds
+  base_s: 2.0
+  cap_s: 30.0
+  final_cap_s: 2.0
+  final_phase_s: 60.0
+  max_attempts: 10
+
+disconnect:
+  share: 0.05 # E5: 5% of the students
+  times: 1
+  mode: reset # or abandon: no FIN, no RST
+
+slow:
+  share: 0.0
+  receive_buffer: 4096
+  read_bytes_per_s: 2000
+
+deadline:
+  submit_share: 0.9
+  window_s: 5.0 # real seconds before the end; E3: 2,000 submits within 5 s
+  grace_s: 15.0
+
+guard:
+  interval_s: 1.0
+  busy_share: 0.85
+  max_busy_samples: 0.10 # above this share of busy samples the run is INVALID

@@ -1,0 +1,110 @@
+{"time": "2026-12-17T07:50:49.307Z", "level": "INFO", "logger": "server_common", "event": "listening", "host": "0.0.0.0", "port": 9000, "backlog": 1024, "somaxconn": 4096, "effective_backlog": 1024, "socket_options": {"TCP_NODELAY": 1, "SO_KEEPALIVE": 1, "TCP_KEEPIDLE": 60, "TCP_KEEPINTVL": 10, "TCP_KEEPCNT": 3, "SO_SNDBUF": 16384, "SO_RCVBUF": 131072, "TCP_USER_TIMEOUT": 0}}
+{"time": "2026-12-17T07:50:49.327Z", "level": "INFO", "logger": "store", "event": "opened /data/20261217T075044Z.db (group_commit), integrity ok, rows: {'sessions': 0, 'requests': 0, 'answers': 0, 'submissions': 0}"}
+{"time": "2026-12-17T07:50:49.346Z", "level": "INFO", "logger": "__main__", "event": "ready"}
+{"time": "2026-12-17T07:51:05.643Z", "level": "INFO", "logger": "__main__", "event": "first accepted socket", "socket_options": {"TCP_NODELAY": 1, "SO_KEEPALIVE": 1, "TCP_KEEPIDLE": 60, "TCP_KEEPINTVL": 10, "TCP_KEEPCNT": 3, "SO_SNDBUF": 87040, "SO_RCVBUF": 131072, "TCP_USER_TIMEOUT": 0}}
+{"time": "2026-12-17T07:51:05.643Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 38088}
+{"time": "2026-12-17T07:51:05.682Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 57962}
+{"time": "2026-12-17T07:51:06.064Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 38092}
+{"time": "2026-12-17T07:51:06.233Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 43670}
+{"time": "2026-12-17T07:51:06.622Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41228}
+{"time": "2026-12-17T07:51:06.949Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.30.128", "port": 58274}
+{"time": "2026-12-17T07:51:07.120Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.30.128", "port": 58284}
+{"time": "2026-12-17T07:51:07.420Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.30.128", "port": 58286}
+{"time": "2026-12-17T07:51:07.585Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41234}
+{"time": "2026-12-17T07:51:07.613Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48796}
+{"time": "2026-12-17T07:51:08.119Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48800}
+{"time": "2026-12-17T07:51:08.488Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48814}
+{"time": "2026-12-17T07:51:08.515Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41240}
+{"time": "2026-12-17T07:51:08.958Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48428}
+{"time": "2026-12-17T07:51:09.045Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41254}
+{"time": "2026-12-17T07:51:09.314Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48434}
+{"time": "2026-12-17T07:51:09.342Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48438}
+{"time": "2026-12-17T07:51:09.642Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48828}
+{"time": "2026-12-17T07:51:10.101Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41268}
+{"time": "2026-12-17T07:51:10.209Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.30.128", "port": 58294}
+{"time": "2026-12-17T07:51:10.426Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.30.128", "port": 58302}
+{"time": "2026-12-17T07:51:10.831Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48844}
+{"time": "2026-12-17T07:51:10.833Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48848}
+{"time": "2026-12-17T07:51:10.915Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.30.128", "port": 58318}
+{"time": "2026-12-17T07:51:10.923Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41282}
+{"time": "2026-12-17T07:51:11.041Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41288}
+{"time": "2026-12-17T07:51:11.495Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48860}
+{"time": "2026-12-17T07:51:11.671Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48870}
+{"time": "2026-12-17T07:51:12.109Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48880}
+{"time": "2026-12-17T07:51:12.126Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48452}
+{"time": "2026-12-17T07:51:12.159Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41298}
+{"time": "2026-12-17T07:51:12.316Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48896}
+{"time": "2026-12-17T07:51:12.837Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48908}
+{"time": "2026-12-17T07:51:12.862Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48454}
+{"time": "2026-12-17T07:51:12.862Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48470}
+{"time": "2026-12-17T07:51:12.897Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41304}
+{"time": "2026-12-17T07:51:12.958Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48478}
+{"time": "2026-12-17T07:51:13.026Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48482}
+{"time": "2026-12-17T07:51:13.079Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.30.128", "port": 58322}
+{"time": "2026-12-17T07:51:13.460Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.30.128", "port": 58334}
+{"time": "2026-12-17T07:51:13.739Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48494}
+{"time": "2026-12-17T07:51:13.940Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41308}
+{"time": "2026-12-17T07:51:13.990Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48496}
+{"time": "2026-12-17T07:51:14.087Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41318}
+{"time": "2026-12-17T07:51:14.646Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.30.128", "port": 58346}
+{"time": "2026-12-17T07:51:15.021Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.30.128", "port": 58348}
+{"time": "2026-12-17T07:51:15.161Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41324}
+{"time": "2026-12-17T07:51:15.338Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41338}
+{"time": "2026-12-17T07:51:15.341Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 48912}
+{"time": "2026-12-17T07:51:15.512Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.20.128", "port": 41340}
+{"time": "2026-12-17T07:51:42.233Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48482, "student": "S0018", "reason": "error", "detail": "[Errno 104] Connection reset by peer", "requests": 147, "seconds": 29.207}
+{"time": "2026-12-17T07:51:42.616Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 46234}
+{"time": "2026-12-17T07:51:44.154Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 43670, "student": "S0004", "reason": "error", "detail": "[Errno 104] Connection reset by peer", "requests": 192, "seconds": 37.921}
+{"time": "2026-12-17T07:51:45.595Z", "level": "INFO", "logger": "__main__", "event": "connection opened", "ip": "172.30.1.2", "port": 41476}
+{"time": "2026-12-17T07:52:00.505Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41338, "student": "S0039", "reason": "normal", "detail": null, "requests": 229, "seconds": 45.167}
+{"time": "2026-12-17T07:52:00.518Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48814, "student": "S0009", "reason": "normal", "detail": null, "requests": 268, "seconds": 52.03}
+{"time": "2026-12-17T07:52:00.544Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 46234, "student": "S0018", "reason": "normal", "detail": null, "requests": 94, "seconds": 17.928}
+{"time": "2026-12-17T07:52:00.614Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48428, "student": "S0017", "reason": "normal", "detail": null, "requests": 260, "seconds": 51.656}
+{"time": "2026-12-17T07:52:00.811Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48896, "student": "S0008", "reason": "normal", "detail": null, "requests": 247, "seconds": 48.495}
+{"time": "2026-12-17T07:52:00.885Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 38092, "student": "S0023", "reason": "normal", "detail": null, "requests": 275, "seconds": 54.821}
+{"time": "2026-12-17T07:52:01.065Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41240, "student": "S0038", "reason": "normal", "detail": null, "requests": 268, "seconds": 52.55}
+{"time": "2026-12-17T07:52:01.075Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41282, "student": "S0026", "reason": "normal", "detail": null, "requests": 251, "seconds": 50.152}
+{"time": "2026-12-17T07:52:01.087Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48908, "student": "S0001", "reason": "normal", "detail": null, "requests": 243, "seconds": 48.251}
+{"time": "2026-12-17T07:52:01.125Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41298, "student": "S0040", "reason": "normal", "detail": null, "requests": 249, "seconds": 48.966}
+{"time": "2026-12-17T07:52:01.185Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.30.128", "port": 58274, "student": "S0044", "reason": "normal", "detail": null, "requests": 225, "seconds": 54.236}
+{"time": "2026-12-17T07:52:01.195Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41340, "student": "S0027", "reason": "normal", "detail": null, "requests": 229, "seconds": 45.683}
+{"time": "2026-12-17T07:52:01.267Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48796, "student": "S0003", "reason": "normal", "detail": null, "requests": 268, "seconds": 53.654}
+{"time": "2026-12-17T07:52:01.294Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48496, "student": "S0020", "reason": "normal", "detail": null, "requests": 238, "seconds": 47.304}
+{"time": "2026-12-17T07:52:01.567Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48438, "student": "S0022", "reason": "normal", "detail": null, "requests": 261, "seconds": 52.225}
+{"time": "2026-12-17T07:52:01.598Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.30.128", "port": 58318, "student": "S0049", "reason": "normal", "detail": null, "requests": 220, "seconds": 50.683}
+{"time": "2026-12-17T07:52:01.598Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.30.128", "port": 58286, "student": "S0045", "reason": "normal", "detail": null, "requests": 242, "seconds": 54.179}
+{"time": "2026-12-17T07:52:01.668Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48454, "student": "S0025", "reason": "normal", "detail": null, "requests": 247, "seconds": 48.806}
+{"time": "2026-12-17T07:52:01.816Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48844, "student": "S0012", "reason": "normal", "detail": null, "requests": 256, "seconds": 50.985}
+{"time": "2026-12-17T07:52:01.865Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 41476, "student": "S0004", "reason": "normal", "detail": null, "requests": 84, "seconds": 16.27}
+{"time": "2026-12-17T07:52:01.901Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48800, "student": "S0013", "reason": "normal", "detail": null, "requests": 270, "seconds": 53.782}
+{"time": "2026-12-17T07:52:01.964Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41228, "student": "S0034", "reason": "normal", "detail": null, "requests": 276, "seconds": 55.342}
+{"time": "2026-12-17T07:52:02.046Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.30.128", "port": 58348, "student": "S0048", "reason": "normal", "detail": null, "requests": 206, "seconds": 47.026}
+{"time": "2026-12-17T07:52:02.091Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 57962, "student": "S0031", "reason": "normal", "detail": null, "requests": 279, "seconds": 56.41}
+{"time": "2026-12-17T07:52:02.308Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48880, "student": "S0007", "reason": "normal", "detail": null, "requests": 253, "seconds": 50.198}
+{"time": "2026-12-17T07:52:02.363Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48434, "student": "S0016", "reason": "normal", "detail": null, "requests": 270, "seconds": 53.05}
+{"time": "2026-12-17T07:52:02.435Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.30.128", "port": 58294, "student": "S0043", "reason": "normal", "detail": null, "requests": 226, "seconds": 52.226}
+{"time": "2026-12-17T07:52:02.474Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48494, "student": "S0014", "reason": "normal", "detail": null, "requests": 245, "seconds": 48.735}
+{"time": "2026-12-17T07:52:02.584Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.30.128", "port": 58284, "student": "S0042", "reason": "normal", "detail": null, "requests": 245, "seconds": 55.464}
+{"time": "2026-12-17T07:52:02.777Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48828, "student": "S0002", "reason": "normal", "detail": null, "requests": 268, "seconds": 53.136}
+{"time": "2026-12-17T07:52:02.955Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41234, "student": "S0028", "reason": "normal", "detail": null, "requests": 282, "seconds": 55.37}
+{"time": "2026-12-17T07:52:02.996Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48912, "student": "S0006", "reason": "normal", "detail": null, "requests": 241, "seconds": 47.655}
+{"time": "2026-12-17T07:52:03.108Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.30.128", "port": 58334, "student": "S0047", "reason": "normal", "detail": null, "requests": 212, "seconds": 49.649}
+{"time": "2026-12-17T07:52:03.227Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41318, "student": "S0035", "reason": "normal", "detail": null, "requests": 249, "seconds": 49.141}
+{"time": "2026-12-17T07:52:03.377Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41304, "student": "S0029", "reason": "normal", "detail": null, "requests": 257, "seconds": 50.481}
+{"time": "2026-12-17T07:52:03.407Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.30.128", "port": 58302, "student": "S0041", "reason": "normal", "detail": null, "requests": 235, "seconds": 52.981}
+{"time": "2026-12-17T07:52:03.465Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48860, "student": "S0010", "reason": "normal", "detail": null, "requests": 265, "seconds": 51.97}
+{"time": "2026-12-17T07:52:03.477Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48848, "student": "S0005", "reason": "normal", "detail": null, "requests": 265, "seconds": 52.644}
+{"time": "2026-12-17T07:52:03.830Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41288, "student": "S0033", "reason": "normal", "detail": null, "requests": 264, "seconds": 52.789}
+{"time": "2026-12-17T07:52:03.979Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41268, "student": "S0036", "reason": "normal", "detail": null, "requests": 267, "seconds": 53.877}
+{"time": "2026-12-17T07:52:03.982Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48478, "student": "S0024", "reason": "normal", "detail": null, "requests": 261, "seconds": 51.024}
+{"time": "2026-12-17T07:52:04.088Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.30.128", "port": 58322, "student": "S0050", "reason": "normal", "detail": null, "requests": 221, "seconds": 51.01}
+{"time": "2026-12-17T07:52:04.173Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48870, "student": "S0011", "reason": "normal", "detail": null, "requests": 260, "seconds": 52.501}
+{"time": "2026-12-17T07:52:04.181Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 38088, "student": "S0019", "reason": "normal", "detail": null, "requests": 294, "seconds": 58.539}
+{"time": "2026-12-17T07:52:04.190Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41324, "student": "S0037", "reason": "normal", "detail": null, "requests": 249, "seconds": 49.029}
+{"time": "2026-12-17T07:52:04.540Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48452, "student": "S0015", "reason": "normal", "detail": null, "requests": 263, "seconds": 52.414}
+{"time": "2026-12-17T07:52:04.598Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.1.2", "port": 48470, "student": "S0021", "reason": "normal", "detail": null, "requests": 257, "seconds": 51.736}
+{"time": "2026-12-17T07:52:05.044Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41308, "student": "S0030", "reason": "normal", "detail": null, "requests": 266, "seconds": 51.104}
+{"time": "2026-12-17T07:52:05.074Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.20.128", "port": 41254, "student": "S0032", "reason": "normal", "detail": null, "requests": 278, "seconds": 56.029}
+{"time": "2026-12-17T07:52:05.109Z", "level": "WARNING", "logger": "session", "event": "late SAVE: student S0046, seq 73, arrived 50 ms after the end"}
+{"time": "2026-12-17T07:52:05.238Z", "level": "WARNING", "logger": "session", "event": "late SUBMIT: student S0046, seq 74, arrived 179 ms after the end"}
+{"time": "2026-12-17T07:52:05.356Z", "level": "INFO", "logger": "__main__", "event": "connection closed", "ip": "172.30.30.128", "port": 58346, "student": "S0046", "reason": "normal", "detail": null, "requests": 220, "seconds": 50.71}

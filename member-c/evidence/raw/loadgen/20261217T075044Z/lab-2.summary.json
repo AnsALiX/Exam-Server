@@ -1,0 +1,96 @@
+{
+  "name": "lab-2",
+  "group": "lab",
+  "students": 12,
+  "roles": {
+    "slow": 0,
+    "disconnecting": 1,
+    "submitting": 12
+  },
+  "started": 1797493853.1121602,
+  "ended": 1797493924.6208098,
+  "stats": {
+    "connects": 13,
+    "disconnects": 1,
+    "logins": 12,
+    "papers": 12,
+    "reconnects": 1,
+    "replies.GET_PAPER": 12,
+    "replies.HEARTBEAT": 1861,
+    "replies.LOGIN": 12,
+    "replies.RESUME": 1,
+    "replies.SAVE": 1214,
+    "replies.SUBMIT": 12,
+    "saves_acked": 1214,
+    "submits_acked": 12,
+    "unacked_at_end": 0
+  },
+  "guard": {
+    "cpus": [
+      2,
+      3
+    ],
+    "samples": 59,
+    "busy_samples": 0,
+    "busy_share": 0.0,
+    "highest": {
+      "process": 0.074,
+      "cpuset": 0.342,
+      "lag_ms": 2.1
+    },
+    "valid": true
+  },
+  "verdict": "VALID",
+  "config": {
+    "target": {
+      "host": "172.30.1.10",
+      "port": 9000
+    },
+    "credentials": "data/credentials.csv",
+    "seed": 1,
+    "time_scale": 60.0,
+    "arrival": {
+      "spread_s": 10.0
+    },
+    "behaviour": {
+      "save_interval_s": 30.0,
+      "save_jitter_s": 5.0,
+      "heartbeat_s": 15.0,
+      "answer_min_chars": 50,
+      "answer_max_chars": 500
+    },
+    "connection": {
+      "mode": "persistent",
+      "connect_timeout_s": 10.0,
+      "reply_timeout_s": 10.0,
+      "source_ips": []
+    },
+    "retry": {
+      "base_s": 2.0,
+      "cap_s": 30.0,
+      "final_cap_s": 2.0,
+      "final_phase_s": 60.0,
+      "max_attempts": 10
+    },
+    "disconnect": {
+      "share": 0.05,
+      "times": 1,
+      "mode": "reset"
+    },
+    "slow": {
+      "share": 0.0,
+      "receive_buffer": 4096,
+      "read_bytes_per_s": 2000
+    },
+    "deadline": {
+      "submit_share": 0.9,
+      "window_s": 5.0,
+      "grace_s": 15.0
+    },
+    "guard": {
+      "interval_s": 1.0,
+      "busy_share": 0.85,
+      "max_busy_samples": 0.1
+    }
+  }
+}
