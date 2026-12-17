@@ -1,3 +1,5 @@
 # The servers need Python 3.10+ and one package, for reading their config file.
 PyYAML==6.0.5
 pytest>=8,<9
+# Only for the figures (analysis/plots.py).
+matplotlib==3.11.2

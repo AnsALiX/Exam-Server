@@ -6,9 +6,10 @@ thread-per-connection, thread pool), then load tested and hardened in an
 isolated Docker lab.
 
 **Status: in progress.** The asyncio server (V3, `server_async.py`) and the threaded server
-(V1, `server_threaded.py`) run and are tested, with everything they use. The pool server, the
-experiments are still documented stubs. The Docker lab (`labnet/`) runs and is
-verified, and the load generator (`loadgen/`) runs through it.
+(V1, `server_threaded.py`) run and are tested, with everything they use. The pool server is
+still a documented stub. The Docker lab (`labnet/`) runs and is verified, the load generator
+(`loadgen/`) runs through it, and the experiment harness and analysis run end to end. Only one
+quick run (E2) has been made so far; E7 needs attack tools that do not exist yet.
 
 ## Setup
 
@@ -75,8 +76,10 @@ the volume `exam-data`.
 
 ## Running everything
 
-`./run_all.sh` will run the tests, experiments and analysis. For now it runs the
-tests and then exits with an error, because the rest is not implemented.
+`./run_all.sh` runs the tests, starts the lab, runs E1 to E8 (E7 is skipped for now), writes one
+CSV and the figures per experiment, and stops the lab. The full plan takes many hours;
+`./run_all.sh --quick` is the demo (1 seed, 30 students, compressed exams). A finished run is
+skipped, so after an interruption just start it again. Results go to `evidence/<exp>/`.
 
 ## Layout
 

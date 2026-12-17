@@ -13,3 +13,4 @@ specification and the reasons behind major decisions.
 - [viva/member-b-server-threaded.md](viva/member-b-server-threaded.md): viva notes for `server_threaded.py`
 - [viva/member-c-labnet.md](viva/member-c-labnet.md): viva notes for `labnet/`
 - [viva/member-c-loadgen.md](viva/member-c-loadgen.md): viva notes for `loadgen/`
+- [viva/member-c-harness.md](viva/member-c-harness.md): viva notes for `experiments/` and `analysis/`
