@@ -7,8 +7,8 @@ isolated Docker lab.
 
 **Status: in progress.** The asyncio server (V3, `server_async.py`) and the threaded server
 (V1, `server_threaded.py`) run and are tested, with everything they use. The pool server, the
-load generator and the experiments are still documented stubs. The Docker lab
-(`labnet/`) runs and is verified.
+experiments are still documented stubs. The Docker lab (`labnet/`) runs and is
+verified, and the load generator (`loadgen/`) runs through it.
 
 ## Setup
 
